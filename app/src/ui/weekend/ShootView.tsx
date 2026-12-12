@@ -14,6 +14,7 @@ import { Notice, PageHead, RatingBadge, Section, showToast } from '../components
 import { compassDir, dayName, dayShort, factChips, fmtTime, genreName, modeName, rating, shortDate, suggestionTitle, windowName } from '../format';
 import { googleMapsUrl, swisstopoUrl } from '../geo';
 import { goBack } from '../router';
+import { CalendarButton } from './CalendarButton';
 import { TransitSection, transitTimes, useTransitConnections } from './TransitSection';
 
 /** Placeholder while loading (the transit hook must always run). */
@@ -158,7 +159,8 @@ export function ShootView({ id }: { id: string }) {
           {isChosen ? t('shoot.unchoose') : t('shoot.choose')}
         </button>
         {navTarget && (
-          <div className="grid-2">
+          <div className="grid-3">
+            <CalendarButton s={s} spot={firstSpot} {...(byTrain.leave !== undefined ? { leave: byTrain.leave } : {})} {...(byTrain.home !== undefined ? { home: byTrain.home } : {})} />
             <a className="btn" href={googleMapsUrl(navTarget, s.travel.mode)} target="_blank" rel="noreferrer">
               {t('shoot.navigation')}
             </a>

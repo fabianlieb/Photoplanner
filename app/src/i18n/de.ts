@@ -220,6 +220,20 @@ export const de: Record<TextKey, string> = {
   'transit.direct': 'direkt',
   'transit.changes': '{n}× umsteigen',
 
+  // Calendar
+  'cal.button': 'Kalender',
+  'cal.title': 'In Kalender eintragen',
+  'cal.lead': '{spot} · von der Abfahrt bis zur Rückkehr, mit Erinnerung am Vorabend um 18:00 und 30 min vor der Abfahrt.',
+  'cal.open': 'Im Kalender öffnen',
+  'cal.share': 'Als Datei teilen (.ics)',
+  'cal.shared': 'Datei öffnen, dann «Alle hinzufügen».',
+  'cal.schedule': 'Zeitplan:',
+  'cal.kit': 'Ausrüstung:',
+  'cal.navigation': 'Navigation: {url}',
+  'cal.app': 'Plan in der App: {url}',
+  'cal.eve': 'Vorabend-Check: {spot} – Prognose nochmals ansehen',
+  'cal.depart': 'Abfahrt in {min} min: {spot}',
+
   // Gear
   'gear.overline': 'Inventar',
   'gear.title': 'Ausrüstung',

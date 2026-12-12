@@ -220,6 +220,20 @@ export const en = {
   'transit.direct': 'direct',
   'transit.changes': '{n}× change',
 
+  // Calendar
+  'cal.button': 'Calendar',
+  'cal.title': 'Add to calendar',
+  'cal.lead': '{spot} · from leaving to back home, with reminders the evening before at 18:00 and 30 min before leaving.',
+  'cal.open': 'Open in Calendar',
+  'cal.share': 'Share as file (.ics)',
+  'cal.shared': 'Open the file, then «Add All».',
+  'cal.schedule': 'Schedule:',
+  'cal.kit': 'Kit:',
+  'cal.navigation': 'Navigation: {url}',
+  'cal.app': 'Plan in the app: {url}',
+  'cal.eve': 'Evening check: {spot} – look at the forecast again',
+  'cal.depart': 'Leave in {min} min: {spot}',
+
   // Gear
   'gear.overline': 'Inventory',
   'gear.title': 'Gear',
