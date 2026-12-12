@@ -25,6 +25,7 @@ Open http://localhost:5173 (set the browser dev tools to phone width).
 | `npm run dev` | Dev server with hot reload |
 | `npm test` | All tests (engine, gear, light windows, translations, storage) |
 | `npm run typecheck` | TypeScript check (strict) |
+| `npm run calibrate` | Replay past weather through the engine and print the score distribution (needs internet, see [CALIBRATION.md](CALIBRATION.md)) |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Look at the build, incl. service worker (offline) |
 | `node scripts/make-icons.mjs` | Regenerate the app icons in `public/` |
@@ -121,7 +122,7 @@ app/
 ## Known limits (next steps)
 
 - **Evening check, Sunday feedback, logbook, spot radar** are not built yet (next release, as in the Weekendplanner).
-- **Travel times** are estimated from the air distance (car × 1.3 at 70 km/h); OSRM and public transport timetables come later.
-- **Fog sea, colour clouds, astro:** first heuristics – calibrate after the first weekends in `thresholds.ts`.
+- **Travel times:** real times from OSRM (car, × 1.1 + 10 min for traffic and parking) and the Swiss timetable (transport.opendata.ch: walk to the stop, fastest Saturday connection, walk on); cached on the device, estimate from the air distance when offline. Only the start point rounded to ~1 km is sent.
+- **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback.
 - **Night-sky darkness** (Bortle) is a fixed value per start-list spot.
 - **Discover new** only shows start-list spots you have not shot yet; open sources (OSM viewpoints, Wikimedia Commons, GBIF) are planned.

@@ -214,13 +214,22 @@ function wildlife({ window, date, dw, spot, weather }: ConditionInput): Conditio
     visibility: visibilityScore(hours, c.visibility, { bad: 100, good: 60 }),
   };
   const active = window === 'sunrise' || window === 'sunset';
-  const score = weighted(sub, c.weights) * c.base + (active ? c.activeWindowBonus : 0);
+  const hot = Math.max(...hours.map((h) => h.temperature)) >= c.heatFrom;
+  const dry = sum(hours.map((h) => h.precipitation)) < 0.2;
+  const cloud = mean(hours.map((h) => h.cloudCover));
+  const vis = hours.map((h) => h.visibility).filter((v): v is number => v !== undefined);
+  const misty = dry && ((vis.length > 0 && mean(vis) < c.mist.visibilityBelow) || mean(hours.map((h) => h.cloudLow)) >= c.mist.lowCloudFrom);
+  const soft = dry && !misty && cloud >= c.softLight.cloudFrom && cloud <= c.softLight.cloudTo;
+  const score =
+    weighted(sub, c.weights) * c.base + (active ? c.activeWindowBonus : 0) - (hot ? c.heatMalus : 0) + (misty ? c.mist.bonus : 0) + (soft ? c.softLight.bonus : 0);
   const reasons: Text[] = [];
   const subject = spot.highlights?.find((h) => ANIMALS.includes(h));
   if (subject && spot.genres.wildlife?.months) reasons.push({ key: 'r.wildlifeSeason', params: { subject: `@highlight.${subject}` } });
   else if (subject) reasons.push({ key: 'r.wildlifeSubject', params: { subject: `@highlight.${subject}` } });
   if (active) reasons.push({ key: 'r.wildlifeActive' });
-  if (sub.precipitation >= 90 && sub.wind >= 70) reasons.push({ key: 'r.dryCalm' });
+  if (misty) reasons.push({ key: 'r.wildlifeMist' });
+  else if (soft) reasons.push({ key: 'r.wildlifeSoftLight' });
+  else if (sub.precipitation >= 90 && sub.wind >= 70) reasons.push({ key: 'r.dryCalm' });
   return { score: Math.round(clamp(score, 0, 100)), facts: factsOf(hours), reasons: reasons.slice(0, 3) };
 }
 
@@ -234,7 +243,7 @@ function street({ window, date, dw, spot, weather }: ConditionInput): ConditionR
   const precip = sum(hours.map((h) => h.precipitation));
   const rain = precip < 0.1 ? c.dryScore : precip <= c.lightRainMax ? c.lightRainScore : c.heavyRainScore;
   const wind = ramp(maxOf(hours.map((h) => h.windGusts)), c.gusts);
-  let score = 0.75 * rain + 0.25 * wind;
+  let score = 0.8 * rain + 0.2 * wind;
   const reasons: Text[] = [];
   const vis = hours.map((h) => h.visibility).filter((v): v is number => v !== undefined);
   const foggy = mean(hours.map((h) => h.cloudLow)) >= c.fogLowCloud && (vis.length === 0 || mean(vis) < 2000);

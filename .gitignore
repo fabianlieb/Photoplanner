@@ -5,3 +5,5 @@ dist/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+# Archived forecasts for npm run calibrate
+app/.calibrate-cache/

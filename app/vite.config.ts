@@ -3,6 +3,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// `npm run calibrate` replays past weather through the engine instead of running the test suite.
+const isCalibrate = process.env.npm_lifecycle_event === 'calibrate';
+
 export default defineConfig({
   // GitHub Pages serves the app from /<repo>/; set in CI via BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
@@ -50,6 +53,6 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: isCalibrate ? ['src/**/*.calibrate.ts'] : ['src/**/*.test.ts'],
   },
 });

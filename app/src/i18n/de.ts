@@ -160,6 +160,8 @@ export const de: Record<TextKey, string> = {
   'r.wildlifeSubject': '{subject}.',
   'r.wildlifeActive': 'Tiere sind in der Dämmerung am aktivsten.',
   'r.dryCalm': 'Trocken und ruhig.',
+  'r.wildlifeMist': 'Morgendunst: Stimmung rund um die Tiere.',
+  'r.wildlifeSoftLight': 'Bedeckt und trocken: weiches Licht, keine harten Schatten.',
   'r.wetStreets': 'Nasse Strassen: Spiegelungen.',
   'r.cityFog': 'Nebel in der Stadt: stimmungsvolles Licht.',
   'r.cityLights': 'Stadtlichter zur blauen Stunde.',

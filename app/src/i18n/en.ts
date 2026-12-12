@@ -160,6 +160,8 @@ export const en = {
   'r.wildlifeSubject': '{subject}.',
   'r.wildlifeActive': 'Animals are most active at dawn and dusk.',
   'r.dryCalm': 'Dry and calm.',
+  'r.wildlifeMist': 'Morning mist: atmosphere around the animals.',
+  'r.wildlifeSoftLight': 'Overcast and dry: soft light, no harsh shadows.',
   'r.wetStreets': 'Wet streets: reflections.',
   'r.cityFog': 'Fog in town: moody light.',
   'r.cityLights': 'City lights at blue hour.',

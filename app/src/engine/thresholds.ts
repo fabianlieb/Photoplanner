@@ -21,15 +21,21 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
-  // Fog sea heuristic (from the Weekendplanner). Evaluated in the shoot's window.
+  // Fog sea heuristic v2 (see fogSea.ts, calibrated in CALIBRATION.md). Evaluated in the shoot's window.
   fogSea: {
     window: { start: 6 * 60, end: 10 * 60 },
-    /** Minimum low cloud at the valley point, %. */
-    valleyLowCloudMin: 70,
-    /** Maximum total cloud at the spot, %. */
-    summitCloudMax: 30,
-    /** Spot temperature minus valley temperature must be at least this (inversion), °C. */
-    inversionMinDelta: 0,
+    /** Low cloud at the valley point: from this % on it counts, full at valleyLowFull. */
+    valleyLowFrom: 50,
+    valleyLowFull: 80,
+    /** Mid/high cloud above the spot: clear up to aloftGood %, closed from aloftBad %. */
+    aloftGood: 20,
+    aloftBad: 70,
+    /** Standard lapse rate, °C per metre (inversion = warmer than this would give). */
+    lapseRatePerMetre: 0.0065,
+    /** °C beyond the lapse rate for a full inversion signal (0 °C = half). */
+    inversionScale: 4,
+    /** Share of the likelihood that depends on the inversion signal. */
+    inversionWeight: 0.4,
     /** Spot must be this much higher than the valley point, metres. */
     minHeightDifference: 300,
     /** Likelihood at or above which a fog sea is mentioned. */
@@ -104,13 +110,14 @@ export const THRESHOLDS = {
     /** Low cloud at the spot itself blocks the view. */
     lowCloudAtSpot: { bad: 70, good: 15 } as Ramp,
     /** Mid + high clouds: some are good for colour. Score 100 between idealMin and idealMax. */
-    colourClouds: { zeroAt: 100, idealMin: 20, idealMax: 60, emptySkyScore: 55 },
+    colourClouds: { zeroAt: 95, idealMin: 25, idealMax: 55, emptySkyScore: 30 },
     visibility: { bad: 2000, good: 30000 } as Ramp,
     visibilityProxyCloud: { bad: 95, good: 30 } as Ramp,
     gusts: { bad: 60, good: 20 } as Ramp,
     precipitation: { bad: 2, good: 0 } as Ramp,
-    weightsClear: { clouds: 0.35, visibility: 0.2, lowCloud: 0.3, wind: 0.1, precipitation: 0.05 },
-    weightsFogSea: { fogSea: 0.55, lowCloud: 0.15, clouds: 0.15, visibility: 0.1, wind: 0.05 },
+    weightsClear: { clouds: 0.4, visibility: 0.2, lowCloud: 0.25, wind: 0.1, precipitation: 0.05 },
+    // Above a fog sea the spot's own low cloud and visibility come from the fog layer below: left out.
+    weightsFogSea: { fogSea: 0.7, clouds: 0.2, wind: 0.1 },
     /** Day window: harsh light, so the score is scaled down. */
     dayFactor: 0.85,
     /** Reflections: gusts below this at a lake. */
@@ -139,23 +146,30 @@ export const THRESHOLDS = {
     visibility: { bad: 500, good: 10000 } as Ramp,
     weights: { precipitation: 0.5, wind: 0.3, visibility: 0.2 },
     /** Animals are most active at dawn and dusk. */
-    activeWindowBonus: 10,
-    base: 0.9,
+    activeWindowBonus: 12,
+    base: 0.6,
+    /** Even light without harsh shadows: overcast (cloud % range) and dry. */
+    softLight: { cloudFrom: 60, cloudTo: 95, bonus: 6 },
+    /** Mist: poor visibility (m) or a low cloud deck, dry. */
+    mist: { visibilityBelow: 3000, lowCloudFrom: 90, bonus: 8 },
+    /** Heat: animals hide (summer middays). */
+    heatFrom: 24,
+    heatMalus: 12,
   },
 
   street: {
     /** Precipitation in the window, mm: dry, light rain (reflections), heavy rain. */
-    dryScore: 75,
-    lightRainScore: 90,
+    dryScore: 60,
+    lightRainScore: 80,
     lightRainMax: 3,
-    heavyRainScore: 50,
+    heavyRainScore: 45,
     gusts: { bad: 60, good: 20 } as Ramp,
     /** City lights: bonus in the sunset and night windows. */
-    lightsBonus: 8,
+    lightsBonus: 5,
     /** Fog in town: low cloud and poor visibility. */
     fogLowCloud: 90,
-    fogBonus: 8,
-    christmasBonus: 5,
+    fogBonus: 12,
+    christmasBonus: 8,
     /** Day window under a blue sky: hard light. */
     daySunnyFactor: 0.85,
   },
