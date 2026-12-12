@@ -162,6 +162,10 @@ export interface Lift {
   first: Minutes;
   last: Minutes;
   rideMinutes: number;
+  /** Not running in these periods (revision, closed season), inclusive. */
+  closed?: { from: IsoDate; to: IsoDate }[];
+  /** Timetable only known until this date; later the spot is not suggested (fail closed). */
+  knownUntil?: IsoDate;
 }
 
 /** Things a spot is known for; text keys `highlight.<key>`. */
@@ -188,6 +192,8 @@ export type Highlight =
 export interface Spot {
   id: string;
   name: string;
+  /** German name where it differs. */
+  nameDe?: string;
   region?: string;
   /** Where you stand to shoot. */
   point: GeoPoint;
@@ -219,6 +225,7 @@ export interface Spot {
   /** Routed travel time for the current start point (attached by the planner, not stored). */
   routedTravel?: RoutedTravel;
   note?: string;
+  noteDe?: string;
   link?: string;
 }
 
@@ -378,6 +385,7 @@ export interface TravelTime {
 export interface Shoot {
   spotId: string;
   spotName: string;
+  spotNameDe?: string;
   genre: Genre;
   day: DayKey;
   date: IsoDate;

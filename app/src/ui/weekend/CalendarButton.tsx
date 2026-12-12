@@ -6,7 +6,7 @@ import type { Minutes, Spot, Suggestion } from '../../engine/types';
 import { t } from '../../i18n';
 import { showToast } from '../components';
 import { openCalendarFile, shareCalendarFile } from '../files';
-import { suggestionTitle } from '../format';
+import { spotName, suggestionTitle } from '../format';
 import { googleMapsUrl } from '../geo';
 import { buildIcs } from '../ics';
 
@@ -23,7 +23,7 @@ export function CalendarButton({ s, spot, leave, home }: { s: Suggestion; spot: 
   const ics = () =>
     buildIcs({
       s,
-      place: { name: spot.name, lat: target.lat, lon: target.lon },
+      place: { name: spotName(spot), lat: target.lat, lon: target.lon },
       navigationUrl: googleMapsUrl(target, s.travel.mode),
       appUrl: `${window.location.origin}${window.location.pathname}?view=shoot&id=${encodeURIComponent(s.id)}`,
       ...(leave !== undefined ? { leave } : {}),

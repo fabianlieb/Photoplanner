@@ -11,7 +11,7 @@ import type { DayWindows, Gear, Profile, Shoot, Spot, Suggestion } from '../../e
 import { computeDayWindows } from '../../engine/windows';
 import { t, tx, useLanguage } from '../../i18n';
 import { Notice, PageHead, RatingBadge, Section, showToast } from '../components';
-import { compassDir, dayName, dayShort, factChips, fmtTime, genreName, modeName, rating, shortDate, suggestionTitle, windowName } from '../format';
+import { compassDir, dayName, dayShort, factChips, fmtTime, genreName, modeName, rating, shootName, shortDate, spotNote, suggestionTitle, windowName } from '../format';
 import { googleMapsUrl, swisstopoUrl } from '../geo';
 import { goBack } from '../router';
 import { CalendarButton } from './CalendarButton';
@@ -112,7 +112,7 @@ export function ShootView({ id }: { id: string }) {
           <div key={`${sh.spotId}-${sh.date}-${sh.window}`} className="stack">
             {s.kind === 'twoDay' && (
               <span className="overline">
-                {t('shoot.part', { n: i + 1 })} · {genreName(sh.genre)} · {dayName(sh.day)} · {windowName(sh.window)} · {sh.spotName}
+                {t('shoot.part', { n: i + 1 })} · {genreName(sh.genre)} · {dayName(sh.day)} · {windowName(sh.window)} · {shootName(sh)}
               </span>
             )}
             <p className="why">{sh.conditions.reasons.map(tx).join(' ')}</p>
@@ -133,7 +133,7 @@ export function ShootView({ id }: { id: string }) {
                 ))}
               </Section>
             )}
-            {spot?.note && <span className="small muted">{spot.note}</span>}
+            {spot && spotNote(spot) && <span className="small muted">{spotNote(spot)}</span>}
           </div>
         );
       })}

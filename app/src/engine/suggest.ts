@@ -165,6 +165,7 @@ export function suggest(ctx: PlanContext): PlanResult {
           const shoot: Shoot = {
             spotId: spot.id,
             spotName: spot.name,
+            ...(spot.nameDe ? { spotNameDe: spot.nameDe } : {}),
             genre,
             day,
             date,

@@ -13,7 +13,7 @@ import type { Genre, Spot, Suggestion } from '../../engine/types';
 import { GENRES } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { PageHead } from '../components';
-import { dayShort, genreName, windowName } from '../format';
+import { dayShort, genreName, spotName, windowName } from '../format';
 import { GenreIcon, genreSvg } from '../icons';
 import { navigate } from '../router';
 
@@ -76,7 +76,7 @@ export function MapView() {
           if (!spot || used.has(spot.id)) continue;
           used.add(spot.id);
           L.marker([spot.point.lat, spot.point.lon], { icon: numberPin(kind, label), zIndexOffset: 1000 })
-            .bindPopup(popup(spot.name, shootLine(s), { label: t('map.details'), go: () => navigate('shoot', { id: s.id }) }))
+            .bindPopup(popup(spotName(spot), shootLine(s), { label: t('map.details'), go: () => navigate('shoot', { id: s.id }) }))
             .addTo(map);
           bounds.push([spot.point.lat, spot.point.lon]);
         }
@@ -88,7 +88,7 @@ export function MapView() {
         const genre = primaryGenre(spot, profile.genres);
         if (!genre) continue;
         L.marker([spot.point.lat, spot.point.lon], { icon: spotPin(genre, !!spot.favorite), zIndexOffset: spot.favorite ? 500 : 0 })
-          .bindPopup(popup(spot.name, spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }))
+          .bindPopup(popup(spotName(spot), spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }))
           .addTo(map);
       }
       if (plan) {

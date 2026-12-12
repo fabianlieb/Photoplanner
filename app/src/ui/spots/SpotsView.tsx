@@ -10,7 +10,7 @@ import type { Genre, Spot, StartPoint, TravelMode } from '../../engine/types';
 import { GENRES } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Choice, PageHead } from '../components';
-import { genreName } from '../format';
+import { genreName, spotName } from '../format';
 import { parseCoordinatesOrLink } from '../geo';
 import { navigate } from '../router';
 
@@ -116,7 +116,7 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
           return (
             <div key={s.id} className="list-item">
               <button type="button" className="list-main" onClick={() => navigate('spot', { id: s.id })}>
-                <span className="name">{s.name}</span>
+                <span className="name">{spotName(s)}</span>
                 <span className="meta">
                   {genres}
                   {highlights ? ` · ${highlights}` : ''}
@@ -127,7 +127,7 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
                     .join(' · ')}
                 </span>
               </button>
-              <button type="button" className="star-btn" aria-pressed={!!s.favorite} aria-label={t(s.favorite ? 'spots.unwatch' : 'spots.watch', { name: s.name })} onClick={() => toggleStar(s)}>
+              <button type="button" className="star-btn" aria-pressed={!!s.favorite} aria-label={t(s.favorite ? 'spots.unwatch' : 'spots.watch', { name: spotName(s) })} onClick={() => toggleStar(s)}>
                 {s.favorite ? '★' : '☆'}
               </button>
             </div>

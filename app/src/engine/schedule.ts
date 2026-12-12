@@ -53,12 +53,21 @@ export function planTiming(
   returnTravelMinutes: number = travelMinutes,
 ): ShootTiming | TimingExclusion {
   const t = THRESHOLDS.time;
-  const onSpot = onSpotWindow(dw, window, genre);
+  let onSpot = onSpotWindow(dw, window, genre);
   const setup = window === 'day' ? 0 : t.setupMinutes;
+  // Day window: flexible – start once the first cable car is up instead of dropping the spot.
+  if (window === 'day' && spot.lift && onSpot.start - approachMinutes(spot) < spot.lift.first) {
+    const start = spot.lift.first + approachMinutes(spot);
+    const end = Math.min(dw.windows.day.end, start + t.dayShootMinutes);
+    if (end - start >= 60) onSpot = { start, end };
+  }
   const parkingArrive = onSpot.start - setup - approachMinutes(spot);
   const departure = parkingArrive - travelMinutes - t.bufferMinutes;
   const parkingBack = onSpot.end + approachMinutes(spot);
   if (spot.lift) {
+    const date = dw.date;
+    if (spot.lift.knownUntil && date > spot.lift.knownUntil) return 'liftClosed';
+    if (spot.lift.closed?.some((c) => date >= c.from && date <= c.to)) return 'liftClosed';
     if (parkingArrive < spot.lift.first) return 'liftClosed';
     if (onSpot.end + spot.walkMinutes > spot.lift.last) return 'liftClosed';
   }

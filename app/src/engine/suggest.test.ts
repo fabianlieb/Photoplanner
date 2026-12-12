@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clear, days, overcastRain } from './__fixtures__/weather';
 import { GEAR, HOERNLI, HOME, IBERGEREGG, INPUT, NIEDERHORN, OLD_TOWN, PROFILE, SPOTS } from './__fixtures__/scenario';
+import { SEED_SPOTS } from '../data/seed';
 import { conditions } from './conditions';
 import { suggest, type PlanContext } from './suggest';
 import type { Spot, SpotWeather } from './types';
@@ -64,6 +65,18 @@ describe('suggest', () => {
     const summer = suggest(ctx({ spots: [NIEDERHORN], days: { sat: '2027-07-10', sun: '2027-07-11' }, input: { ...INPUT, maxTravelHours: 3 } }, { niederhorn: clear('2027-07-10') }));
     expect(summer.suggestions).toHaveLength(0);
     expect(summer.excluded.season).toBeGreaterThan(0);
+  });
+
+  it('a cable car in revision or with an unknown timetable: not suggested', () => {
+    const niederhorn = SEED_SPOTS.find((x) => x.id === 'niederhorn') as Spot;
+    const inRevision = suggest(ctx({ spots: [niederhorn], input: { ...INPUT, maxTravelHours: 3, windows: { sat: ['day'], sun: ['day'] } } }, { niederhorn: clear(SAT) }));
+    expect(inRevision.suggestions).toHaveLength(0);
+    expect(inRevision.excluded.liftClosed).toBeGreaterThan(0);
+    const open = suggest(ctx({ spots: [niederhorn], days: { sat: '2026-12-19', sun: '2026-12-20' }, input: { ...INPUT, maxTravelHours: 3, windows: { sat: ['day'], sun: ['day'] } } }, { niederhorn: clear('2026-12-19') }));
+    expect(open.suggestions.length).toBeGreaterThan(0);
+    const rigi = SEED_SPOTS.find((x) => x.id === 'rigi') as Spot;
+    const unknown = suggest(ctx({ spots: [rigi], days: { sat: '2027-06-12', sun: '2027-06-13' }, input: { ...INPUT, windows: { sat: ['day', 'sunset'], sun: ['day', 'sunset'] } } }, { rigi: clear('2027-06-12') }));
+    expect(unknown.suggestions).toHaveLength(0);
   });
 
   it('in the rain, street beats landscape, and Plan B is a weather-robust genre', () => {

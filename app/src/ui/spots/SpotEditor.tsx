@@ -8,7 +8,7 @@ import type { Genre, LightWindow, Spot } from '../../engine/types';
 import { GENRES, LIGHT_WINDOWS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Choice, Field, Notice, PageHead, showToast } from '../components';
-import { fmtTime, genreName, windowName } from '../format';
+import { fmtTime, genreName, spotName, spotNote, windowName } from '../format';
 import { formatCoordinates, parseCoordinatesOrLink, swisstopoUrl } from '../geo';
 import { goBack, navigate } from '../router';
 
@@ -79,7 +79,7 @@ export function SpotEditor({ id }: { id: string }) {
     return (
       <>
         {back}
-        <PageHead overline={t('spot.startList')} title={spot.name} lead={[spot.region, `${spot.point.elevation} m`].filter(Boolean).join(' · ')} />
+        <PageHead overline={t('spot.startList')} title={spotName(spot)} lead={[spot.region, `${spot.point.elevation} m`].filter(Boolean).join(' · ')} />
         <div className="list">
           {spotGenres(spot).map((g) => {
             const info = spot.genres[g];
@@ -103,7 +103,7 @@ export function SpotEditor({ id }: { id: string }) {
           {spot.lift ? ` · ${t('spot.lift', { first: fmtTime(spot.lift.first), last: fmtTime(spot.lift.last) })}` : ''}
           {spot.bortle ? ` · Bortle ${spot.bortle}` : ''}
         </span>
-        {spot.note && <Notice>{spot.note}</Notice>}
+        {spotNote(spot) && <Notice>{spotNote(spot)}</Notice>}
         {actions}
         <label className="check">
           <input type="checkbox" checked={!!spot.hidden} onChange={(e) => persist({ ...spot, hidden: e.target.checked })} />

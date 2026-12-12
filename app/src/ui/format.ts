@@ -1,6 +1,6 @@
 // Display helpers: dates, windows, facts, ratings. All texts go through i18n.
 
-import type { ConditionFacts, DayKey, ExclusionReason, Genre, IsoDate, LightWindow, Shoot, Suggestion, TravelMode, WeekendInput } from '../engine/types';
+import type { ConditionFacts, DayKey, ExclusionReason, Genre, IsoDate, LightWindow, Shoot, Spot, Suggestion, TravelMode, WeekendInput } from '../engine/types';
 import { DAY_KEYS } from '../engine/types';
 import { formatTime } from '../engine/util';
 import { getLanguage, locale, t } from '../i18n';
@@ -89,9 +89,14 @@ export function overline(s: Suggestion, prefix: string): string {
   return `${prefix} · ${genreName(a.genre)} · ${dayShort(a.day)} · ${windowName(a.window)}`;
 }
 
+/** A spot's name in the app's language. */
+export const spotName = (s: Pick<Spot, 'name' | 'nameDe'>) => (getLanguage() === 'de' && s.nameDe ? s.nameDe : s.name);
+export const spotNote = (s: Pick<Spot, 'note' | 'noteDe'>) => (getLanguage() === 'de' && s.noteDe ? s.noteDe : s.note);
+export const shootName = (sh: Pick<Shoot, 'spotName' | 'spotNameDe'>) => (getLanguage() === 'de' && sh.spotNameDe ? sh.spotNameDe : sh.spotName);
+
 /** Title: the spot (or both spots of a two-day trip). */
 export function suggestionTitle(s: Suggestion): string {
-  const names = [...new Set(s.shoots.map((sh) => sh.spotName))];
+  const names = [...new Set(s.shoots.map(shootName))];
   return names.join(' + ');
 }
 
