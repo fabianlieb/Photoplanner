@@ -2292,15 +2292,37 @@ button.gear-card {
   background: var(--ink);
   border: 2px solid #ffffff;
 }
+/* Spots: round marker with the symbol of the main genre */
 .pp-pin-spot {
   background: #ffffff;
+  color: var(--ink);
   border: 2px solid var(--ink);
   border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
-.pp-pin-star {
+.pp-pin-spot svg {
+  display: block;
+}
+.pp-pin-spot.pp-pin-star,
+.pp-legend-spot.pp-pin-star {
   background: var(--accent);
-  border: 2px solid #ffffff;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.pp-legend-spot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
   border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  vertical-align: -4px;
+}
+.legend-genre {
+  white-space: nowrap;
 }
 .pp-legend {
   display: inline-block;

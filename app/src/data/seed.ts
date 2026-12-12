@@ -5,7 +5,7 @@
 
 import type { Spot } from '../engine/types';
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 const W = [11, 12, 1, 2, 3, 4]; // winter half
 const SUMMER = [6, 7, 8, 9, 10];
@@ -131,6 +131,7 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 47.14, lon: 7.25, elevation: 435 },
     walkMinutes: 10,
     genres: { landscape: { windows: ['sunrise', 'sunset'], months: [5, 6, 7, 8, 9, 10] }, astro: { windows: ['night'], months: [5, 6, 7, 8, 9, 10] } },
+    primary: 'landscape',
     highlights: ['fog_sea', 'panorama', 'night_sky'],
     bortle: 4,
     note: 'Road to the summit closed in winter.',
@@ -142,6 +143,7 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 46.7297, lon: 8.4469, elevation: 2224 },
     walkMinutes: 5,
     genres: { landscape: { windows: ['sunrise', 'sunset'], months: SUMMER }, astro: { windows: ['night'], months: SUMMER } },
+    primary: 'landscape',
     highlights: ['panorama', 'night_sky'],
     bortle: 3,
     note: 'Pass road open roughly June to October.',
@@ -153,6 +155,7 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 46.5614, lon: 8.3378, elevation: 2164 },
     walkMinutes: 5,
     genres: { landscape: { windows: ['sunrise', 'sunset'], months: SUMMER }, astro: { windows: ['night'], months: SUMMER } },
+    primary: 'landscape',
     highlights: ['alpine_lake', 'night_sky'],
     bortle: 2,
     calmWater: true,
@@ -167,6 +170,7 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 47.0164, lon: 8.7258, elevation: 1406 },
     walkMinutes: 5,
     genres: { astro: { windows: ['night'] }, landscape: { windows: ['sunset'] } },
+    primary: 'astro',
     highlights: ['night_sky', 'panorama'],
     bortle: 4,
   },
@@ -177,6 +181,7 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 46.7383, lon: 7.4486, elevation: 1590 },
     walkMinutes: 5,
     genres: { astro: { windows: ['night'] }, landscape: { windows: ['sunset'] } },
+    primary: 'astro',
     highlights: ['night_sky', 'panorama'],
     bortle: 3,
   },
@@ -202,6 +207,7 @@ export const SEED_SPOTS: Spot[] = [
     walkMinutes: 15,
     lift: { first: 8 * 60 + 30, last: 16 * 60 + 30, rideMinutes: 25 },
     genres: { wildlife: { windows: ['day'], months: [11, 12, 1, 2], minFocalEq: 300 }, landscape: { windows: ['day'] } },
+    primary: 'wildlife',
     highlights: ['ibex', 'panorama'],
     note: 'Gondola from Beatenberg. Ibex on the ridge in winter – stay on the marked trail (wildlife rest zone).',
   },
@@ -258,6 +264,7 @@ export const SEED_SPOTS: Spot[] = [
     walkMinutes: 10,
     lift: { first: 8 * 60 + 40, last: 16 * 60 + 40, rideMinutes: 10 },
     genres: { wildlife: { windows: ['day'], months: W, minFocalEq: 300 }, landscape: { windows: ['day'] } },
+    primary: 'wildlife',
     highlights: ['chamois', 'panorama'],
     note: 'Cable car from Brülisau.',
   },
@@ -288,6 +295,7 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 47.0516, lon: 8.3075, elevation: 435 },
     walkMinutes: 0,
     genres: { street: { windows: ['sunrise', 'day', 'sunset', 'night'] }, landscape: { windows: ['sunrise'] } },
+    primary: 'street',
     highlights: ['bridge', 'old_town', 'lake_reflection'],
     calmWater: true,
   },

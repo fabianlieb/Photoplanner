@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { getDb } from '../../data/db';
 import { deleteSpot, getSpot, saveSpot } from '../../data/repositories';
+import { spotGenres } from '../../engine/spots';
 import type { Genre, LightWindow, Spot } from '../../engine/types';
 import { GENRES, LIGHT_WINDOWS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
-import { Field, Notice, PageHead, showToast } from '../components';
+import { Choice, Field, Notice, PageHead, showToast } from '../components';
 import { fmtTime, genreName, windowName } from '../format';
 import { formatCoordinates, parseCoordinatesOrLink, swisstopoUrl } from '../geo';
 import { goBack, navigate } from '../router';
@@ -46,7 +47,8 @@ export function SpotEditor({ id }: { id: string }) {
     const genres = { ...spot.genres };
     if (windows.length === 0) delete genres[g];
     else genres[g] = { ...cur, windows };
-    setSpot({ ...spot, genres });
+    const { primary, ...rest } = spot;
+    setSpot({ ...rest, genres, ...(primary && genres[primary] ? { primary } : {}) });
   };
 
   const saveOwn = () => {
@@ -79,7 +81,7 @@ export function SpotEditor({ id }: { id: string }) {
         {back}
         <PageHead overline={t('spot.startList')} title={spot.name} lead={[spot.region, `${spot.point.elevation} m`].filter(Boolean).join(' · ')} />
         <div className="list">
-          {(Object.keys(spot.genres) as Genre[]).map((g) => {
+          {spotGenres(spot).map((g) => {
             const info = spot.genres[g];
             if (!info) return null;
             return (
@@ -152,6 +154,18 @@ export function SpotEditor({ id }: { id: string }) {
           </div>
         ))}
       </div>
+      {spotGenres(spot).length > 1 && (
+        <div className="field">
+          <span className="label">{t('spot.primary')}</span>
+          <Choice
+            wrap
+            label={t('spot.primary')}
+            value={spotGenres(spot)[0]}
+            onChange={(g) => setSpot({ ...spot, primary: g })}
+            options={spotGenres(spot).map((g) => ({ value: g, label: genreName(g) }))}
+          />
+        </div>
+      )}
       <Field label={t('spot.note')} htmlFor="s-note">
         <textarea id="s-note" className="input" value={spot.note ?? ''} onChange={(e) => setSpot({ ...spot, note: e.target.value })} />
       </Field>

@@ -327,6 +327,7 @@ export const de: Record<TextKey, string> = {
   'spot.parking': 'Parkplatz oder Haltestelle (Breite, Länge)',
   'spot.walk': 'Fussweg ab Parkplatz, Minuten',
   'spot.genres': 'Genres und Lichtfenster',
+  'spot.primary': 'Hauptgenre (Symbol auf der Karte)',
   'spot.months': 'Nur in diesen Monaten',
   'spot.allYear': 'ganzjährig',
   'spot.note': 'Notiz',
@@ -347,6 +348,8 @@ export const de: Record<TextKey, string> = {
   'map.legend.planB': 'Plan B',
   'map.legend.spot': 'Spot',
   'map.details': 'Plan ›',
+  'map.spot': 'Spot ›',
+  'map.legend.watchlist': 'auf deiner Merkliste',
   'map.wildlifeZones': 'Wildruhezonen',
 
   // Profile

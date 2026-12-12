@@ -327,6 +327,7 @@ export const en = {
   'spot.parking': 'Parking or station (lat, lon)',
   'spot.walk': 'Walk from parking, minutes',
   'spot.genres': 'Genres and light windows',
+  'spot.primary': 'Main genre (symbol on the map)',
   'spot.months': 'Only in these months',
   'spot.allYear': 'all year',
   'spot.note': 'Note',
@@ -347,6 +348,8 @@ export const en = {
   'map.legend.planB': 'Plan B',
   'map.legend.spot': 'spot',
   'map.details': 'Plan ›',
+  'map.spot': 'Spot ›',
+  'map.legend.watchlist': 'on your watchlist',
   'map.wildlifeZones': 'Wildlife rest zones',
 
   // Profile

@@ -175,6 +175,8 @@ export interface Spot {
   walkMinutes: number;
   lift?: Lift;
   genres: Partial<Record<Genre, GenreAtSpot>>;
+  /** The genre the spot is best known for (map symbol). Undefined: the first one in `genres`. */
+  primary?: Genre;
   highlights?: Highlight[];
   /** Night sky class 1 (darkest) … 9 (city). */
   bortle?: number;

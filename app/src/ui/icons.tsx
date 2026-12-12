@@ -44,15 +44,21 @@ export const CheckIcon = ({ color = 'currentColor' }: { color?: string }) => (
   </svg>
 );
 
-const GENRE_PATHS: Record<Genre, string> = {
-  landscape: 'M2 19l6-9 4 5 3-4 7 8z',
-  astro: 'M12 3l2.2 5.6 6 .4-4.6 3.8 1.5 5.9L12 15.4l-5.1 3.3 1.5-5.9L3.8 9l6-.4z',
-  wildlife: 'M5 14c0-3 3-5 7-5s7 2 7 5-3 5-7 5-7-2-7-5zM7 9l-1-4 3 2M17 9l1-4-3 2',
-  street: 'M4 21V8l5-3v16M9 21V10h6v11M15 21V6l5 3v12M2 21h20',
+/**
+ * Genre symbols, filled so they stay readable at map-marker size: mountain with sun, star, paw, old-town houses.
+ * Static markup (no user input), shared by React and the Leaflet markers.
+ */
+export const GENRE_SVG: Record<Genre, string> = {
+  landscape: '<path d="M1.5 20.5l7-11 4.5 6.5 3-4 6.5 8.5z"/><circle cx="17.5" cy="5.5" r="2.6"/>',
+  astro: '<path d="M12 2.2l2.7 6.3 6.8.6-5.2 4.4 1.6 6.7L12 16.6l-5.9 3.6 1.6-6.7-5.2-4.4 6.8-.6z"/>',
+  wildlife: '<ellipse cx="12" cy="16.2" rx="4.8" ry="4"/><circle cx="5.6" cy="10.4" r="2.2"/><circle cx="9.5" cy="5.9" r="2.2"/><circle cx="14.5" cy="5.9" r="2.2"/><circle cx="18.4" cy="10.4" r="2.2"/>',
+  street: '<path d="M1.5 21.5v-9l3.25-3.25L8 12.5v9zM9 21.5V7.5l3.25-3.25L15.5 7.5v14zM16.5 21.5v-8l3-3 3 3v8z"/>',
 };
 
+/** SVG markup of a genre symbol (for Leaflet HTML markers). */
+export const genreSvg = (genre: Genre, size: number) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${GENRE_SVG[genre]}</svg>`;
+
 export const GenreIcon = ({ genre, size = 18 }: { genre: Genre; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-    <path d={GENRE_PATHS[genre]} />
-  </svg>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: GENRE_SVG[genre] }} />
 );

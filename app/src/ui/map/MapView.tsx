@@ -1,29 +1,35 @@
-// Map: this weekend's suggestions (1–3), Plan B, your plan, the start point and all spots on the swisstopo
-// map, with wildlife rest zones as an overlay. Leaflet is loaded only with this view. Tiles need internet.
+// Map: this weekend's suggestions (1–3), Plan B, the start point and all spots on the swisstopo map, with
+// wildlife rest zones as an overlay. Each spot shows the symbol of its main genre (red: on the watchlist).
+// Leaflet is loaded only with this view. Tiles need internet.
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import { getDb } from '../../data/db';
 import { getCurrentPlan } from '../../data/planner';
-import { listSpots } from '../../data/repositories';
-import type { Spot, Suggestion } from '../../engine/types';
+import { getProfile, listSpots } from '../../data/repositories';
+import { primaryGenre, spotGenres } from '../../engine/spots';
+import type { Genre, Spot, Suggestion } from '../../engine/types';
+import { GENRES } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { PageHead } from '../components';
 import { dayShort, genreName, windowName } from '../format';
+import { GenreIcon, genreSvg } from '../icons';
 import { navigate } from '../router';
 
 const WMTS = (layer: string, ext: 'jpeg' | 'png') => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
 const SWISSTOPO = '<a href="https://www.swisstopo.admin.ch" target="_blank" rel="noreferrer">© swisstopo</a>';
 
-type Kind = 'suggestion' | 'planB' | 'start' | 'spot' | 'star';
-
-function icon(kind: Kind, label: string): L.DivIcon {
-  const size = kind === 'spot' || kind === 'star' ? 14 : kind === 'start' ? 18 : 28;
-  return L.divIcon({ className: `pp-pin pp-pin-${kind}`, html: `<span>${label}</span>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2] });
+function pin(className: string, html: string, size: number): L.DivIcon {
+  return L.divIcon({ className: `pp-pin ${className}`, html, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2] });
 }
 
-function popup(title: string, line: string, suggestionId?: string): HTMLElement {
+const numberPin = (kind: 'suggestion' | 'planB', label: string) => pin(`pp-pin-${kind}`, `<span>${label}</span>`, 30);
+const startPin = () => pin('pp-pin-start', '', 18);
+/** A spot: round marker with the symbol of its main genre; red when on the watchlist. */
+const spotPin = (genre: Genre, favorite: boolean) => pin(`pp-pin-spot${favorite ? ' pp-pin-star' : ''}`, genreSvg(genre, 15), 26);
+
+function popup(title: string, line: string, action?: { label: string; go: () => void }): HTMLElement {
   const el = document.createElement('div');
   el.className = 'map-popup';
   const h = document.createElement('strong');
@@ -31,12 +37,12 @@ function popup(title: string, line: string, suggestionId?: string): HTMLElement 
   const p = document.createElement('div');
   p.textContent = line;
   el.append(h, p);
-  if (suggestionId) {
+  if (action) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn btn-dark';
-    b.textContent = t('map.details');
-    b.addEventListener('click', () => navigate('shoot', { id: suggestionId }));
+    b.textContent = action.label;
+    b.addEventListener('click', action.go);
     el.append(b);
   }
   return el;
@@ -59,17 +65,19 @@ export function MapView() {
 
     let alive = true;
     const db = getDb();
-    void Promise.all([getCurrentPlan(db), listSpots(db)]).then(([plan, spots]) => {
+    void Promise.all([getCurrentPlan(db), listSpots(db), getProfile(db)]).then(([plan, spots, profile]) => {
       if (!alive) return;
       const byId = new Map<string, Spot>(spots.map((s) => [s.id, s]));
       const bounds: L.LatLngExpression[] = [];
       const used = new Set<string>();
-      const mark = (s: Suggestion, kind: Kind, label: string) => {
+      const mark = (s: Suggestion, kind: 'suggestion' | 'planB', label: string) => {
         for (const sh of s.shoots) {
           const spot = byId.get(sh.spotId);
           if (!spot || used.has(spot.id)) continue;
           used.add(spot.id);
-          L.marker([spot.point.lat, spot.point.lon], { icon: icon(kind, label), zIndexOffset: 1000 }).bindPopup(popup(spot.name, shootLine(s), s.id)).addTo(map);
+          L.marker([spot.point.lat, spot.point.lon], { icon: numberPin(kind, label), zIndexOffset: 1000 })
+            .bindPopup(popup(spot.name, shootLine(s), { label: t('map.details'), go: () => navigate('shoot', { id: s.id }) }))
+            .addTo(map);
           bounds.push([spot.point.lat, spot.point.lon]);
         }
       };
@@ -77,12 +85,16 @@ export function MapView() {
       if (plan?.result.planB) mark(plan.result.planB, 'planB', 'B');
       for (const spot of spots) {
         if (used.has(spot.id) || spot.hidden) continue;
-        L.marker([spot.point.lat, spot.point.lon], { icon: icon(spot.favorite ? 'star' : 'spot', '') })
-          .bindPopup(popup(spot.name, (Object.keys(spot.genres) as (keyof Spot['genres'])[]).map((g) => genreName(g)).join(', ')))
+        const genre = primaryGenre(spot, profile.genres);
+        if (!genre) continue;
+        L.marker([spot.point.lat, spot.point.lon], { icon: spotPin(genre, !!spot.favorite), zIndexOffset: spot.favorite ? 500 : 0 })
+          .bindPopup(popup(spot.name, spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }))
           .addTo(map);
       }
       if (plan) {
-        L.marker([plan.startPoint.lat, plan.startPoint.lon], { icon: icon('start', '') }).bindPopup(popup(plan.startPoint.id === 'here' ? t('settings.here') : plan.startPoint.name, t('map.legend.start'))).addTo(map);
+        L.marker([plan.startPoint.lat, plan.startPoint.lon], { icon: startPin() })
+          .bindPopup(popup(plan.startPoint.id === 'here' ? t('settings.here') : plan.startPoint.name, t('map.legend.start')))
+          .addTo(map);
         bounds.push([plan.startPoint.lat, plan.startPoint.lon]);
       }
       if (bounds.length > 1) map.fitBounds(L.latLngBounds(bounds), { padding: [30, 30], maxZoom: 11 });
@@ -107,8 +119,19 @@ export function MapView() {
         <span>
           <span className="pp-legend pp-pin-planB" /> {t('map.legend.planB')}
         </span>
-        <span>
-          <span className="pp-legend pp-pin-spot" /> {t('map.legend.spot')}
+        {GENRES.map((g) => (
+          <span key={g} className="legend-genre">
+            <span className="pp-legend-spot">
+              <GenreIcon genre={g} size={11} />
+            </span>{' '}
+            {genreName(g)}
+          </span>
+        ))}
+        <span className="legend-genre">
+          <span className="pp-legend-spot pp-pin-star">
+            <GenreIcon genre="landscape" size={11} />
+          </span>{' '}
+          {t('map.legend.watchlist')}
         </span>
       </div>
     </>
