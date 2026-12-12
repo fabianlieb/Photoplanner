@@ -4,6 +4,7 @@ import { getProfile, hasProfile } from '../data/repositories';
 import { setLanguage, t, useLanguage } from '../i18n';
 import { Attribution, Notice, Toast } from './components';
 import { GearEditor } from './gear/GearEditor';
+import { GearPicker } from './gear/GearPicker';
 import { GearView } from './gear/GearView';
 import { GearIcon, MapIcon, ProfileIcon, SpotIcon, WeekendIcon } from './icons';
 import { ProfileView } from './profile/ProfileView';
@@ -21,7 +22,7 @@ const TABS: { view: View; key: string; icon: ReactNode; matches: View[] }[] = [
   { view: 'weekend', key: 'tab.weekend', icon: <WeekendIcon />, matches: ['weekend', 'settings', 'shoot'] },
   { view: 'map', key: 'tab.map', icon: <MapIcon />, matches: ['map'] },
   { view: 'spots', key: 'tab.spots', icon: <SpotIcon />, matches: ['spots', 'spot'] },
-  { view: 'gear', key: 'tab.gear', icon: <GearIcon />, matches: ['gear', 'body', 'lens'] },
+  { view: 'gear', key: 'tab.gear', icon: <GearIcon />, matches: ['gear', 'pick', 'body', 'lens'] },
   { view: 'profile', key: 'tab.profile', icon: <ProfileIcon />, matches: ['profile'] },
 ];
 
@@ -74,6 +75,9 @@ export function App() {
       break;
     case 'gear':
       content = <GearView />;
+      break;
+    case 'pick':
+      content = <GearPicker key={p.kind} kind={p.kind === 'lens' ? 'lens' : 'body'} />;
       break;
     case 'body':
     case 'lens':

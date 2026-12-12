@@ -75,6 +75,7 @@ export function GearEditor({ kind, id }: { kind: 'body' | 'lens'; id?: string })
     }
     let next: Gear;
     if (kind === 'body') {
+      const old = gear.bodies.find((b) => b.id === id);
       const body: Body = {
         id: id ?? newId('body'),
         name,
@@ -82,10 +83,23 @@ export function GearEditor({ kind, id }: { kind: 'body' | 'lens'; id?: string })
         megapixels: num(form.megapixels) ?? 24,
         mount: form.compact ? '' : form.mount.trim(),
         ...(form.compact && minF && maxF && ap ? { fixedLens: { minFocal: minF, maxFocal: maxF, maxAperture: ap } } : {}),
+        // Keep the catalogue link and a special crop factor (Canon APS-C) unless the sensor changed.
+        ...(old?.catalogId ? { catalogId: old.catalogId } : {}),
+        ...(old?.crop && old.sensor === form.sensor ? { crop: old.crop } : {}),
       };
       next = { ...gear, bodies: id ? gear.bodies.map((b) => (b.id === id ? body : b)) : [...gear.bodies, body] };
     } else {
-      const lens: Lens = { id: id ?? newId('lens'), name, mount: form.mount.trim(), minFocal: minF as number, maxFocal: maxF as number, maxAperture: ap as number, ...(form.macro ? { macro: true } : {}) };
+      const old = gear.lenses.find((l) => l.id === id);
+      const lens: Lens = {
+        id: id ?? newId('lens'),
+        name,
+        mount: form.mount.trim(),
+        minFocal: minF as number,
+        maxFocal: maxF as number,
+        maxAperture: ap as number,
+        ...(form.macro ? { macro: true } : {}),
+        ...(old?.catalogId ? { catalogId: old.catalogId } : {}),
+      };
       next = { ...gear, lenses: id ? gear.lenses.map((l) => (l.id === id ? lens : l)) : [...gear.lenses, lens] };
     }
     void saveGear(getDb(), next).then(() => {

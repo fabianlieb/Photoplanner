@@ -68,6 +68,7 @@ If both days have ticked windows and «Allow an overnight stay» is on, the app 
 
 ## 5. Gear (inventory)
 
+- **Picked from a catalogue:** brand → sensor size → model (Fujifilm from the X-T1 on, Nikon, Canon, Sony, OM System / Olympus; lenses incl. Sigma, Tamron, Viltrox, Samyang, Laowa). Manual entry for anything missing.
 - **Bodies:** name, sensor format (full frame, APS-C, MFT, medium format, 1″), megapixels, mount; compacts with a fixed lens (e.g. X100VI).
 - **Lenses:** name, mount, focal range, maximum aperture, macro yes/no.
 - **Accessories:** tripod, remote, polariser, ND filters, headlamp, microspikes, rain cover.

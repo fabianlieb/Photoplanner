@@ -1,8 +1,8 @@
 // Minimal URL-based routing via `?view=` (also usable as deep links for a Shortcuts automation).
 import { useEffect, useState } from 'react';
 
-export type View = 'weekend' | 'settings' | 'shoot' | 'map' | 'spots' | 'spot' | 'gear' | 'body' | 'lens' | 'profile';
-const VIEWS: View[] = ['weekend', 'settings', 'shoot', 'map', 'spots', 'spot', 'gear', 'body', 'lens', 'profile'];
+export type View = 'weekend' | 'settings' | 'shoot' | 'map' | 'spots' | 'spot' | 'gear' | 'pick' | 'body' | 'lens' | 'profile';
+const VIEWS: View[] = ['weekend', 'settings', 'shoot', 'map', 'spots', 'spot', 'gear', 'pick', 'body', 'lens', 'profile'];
 
 export interface Route {
   view: View;

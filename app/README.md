@@ -73,9 +73,11 @@ With «Allow an overnight stay» and windows on both days, the app also builds t
 
 Score = 0.7 × conditions + 0.3 × fit. All limits are in [`src/engine/thresholds.ts`](src/engine/thresholds.ts).
 
-### Gear (`src/engine/gear.ts`)
+### Gear (`src/engine/gear.ts`, catalogue `src/data/gearCatalog.ts`)
 
-Bodies (sensor, megapixels, mount, or a fixed lens) and lenses (mount, focal range, widest aperture). Lenses fit bodies with the same mount. The engine:
+**Add a camera / lens** opens the catalogue: choose the **brand**, then the **sensor size**, then the model (with search). Cameras: Fujifilm from the X-T1 on (X, X100 compacts, GFX), Nikon (Z, F DSLRs), Canon (RF, EF, EF-S, EF-M, PowerShot), Sony (E full frame and APS-C, RX compacts) and OM System / Olympus, from 2014 on. Lenses: the makers' own plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses, one entry per mount; «Only lenses that fit my cameras» hides the rest. Models missing from the catalogue (status mid-2026) can be entered by hand.
+
+Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 crop factor); lenses have mount, focal range, widest aperture. Lenses fit bodies with the same mount (Canon APS-C DSLRs also take EF lenses). The engine:
 
 - rates each genre **ready / limited / not suggested** (e.g. astro needs a tripod and a lens ≤ 24 mm equivalent at f/2.8 or faster for «ready»; wildlife 400 mm equivalent for «ready», 200 mm «limited»),
 - picks the **kit** for each shoot (which body and lenses, tripod, ND filter at water, headlamp for walks in the dark, microspikes in winter) and lists what stays home,

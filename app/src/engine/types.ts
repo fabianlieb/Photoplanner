@@ -90,6 +90,10 @@ export interface Body {
   mount: string;
   /** Compacts such as the X100VI: built-in lens (real focal length, not equivalent). */
   fixedLens?: FixedLens;
+  /** Crop factor if it differs from the sensor format's default (Canon APS-C: 1.6). */
+  crop?: number;
+  /** Picked from the gear catalogue (src/data/gearCatalog.ts). */
+  catalogId?: string;
 }
 
 export interface Lens {
@@ -102,6 +106,8 @@ export interface Lens {
   /** Widest aperture (smallest f-number). */
   maxAperture: number;
   macro?: boolean;
+  /** Picked from the gear catalogue (src/data/gearCatalog.ts). */
+  catalogId?: string;
 }
 
 export type Accessory = 'tripod' | 'remote' | 'polarizer' | 'nd6' | 'nd10' | 'headlamp' | 'microspikes' | 'rain_cover';

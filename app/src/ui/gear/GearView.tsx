@@ -40,7 +40,7 @@ export function GearView() {
   const rows = [
     ...gear.lenses.map((l) => {
       const body = gear.bodies.find((b) => lensFits(b, l));
-      const crop = body ? cropFactor(body.sensor) : 1;
+      const crop = body ? cropFactor(body) : 1;
       return { id: l.id, kind: 'lens' as const, name: l.name, sub: l.mount, min: l.minFocal * crop, max: l.maxFocal * crop, noBody: !body };
     }),
     ...compacts.map((c) => ({ id: c.body.id, kind: 'body' as const, name: c.body.name, sub: t('gear.builtIn', { eq: c.eqMin }), min: c.eqMin, max: c.eqMax, noBody: false })),
@@ -53,7 +53,7 @@ export function GearView() {
       <Section
         title={t('gear.bodies')}
         aside={
-          <button type="button" className="link-quiet" onClick={() => navigate('body')}>
+          <button type="button" className="link-quiet" onClick={() => navigate('pick', { kind: 'body' })}>
             {t('common.add')}
           </button>
         }
@@ -76,7 +76,7 @@ export function GearView() {
       <Section
         title={t('gear.lenses')}
         aside={
-          <button type="button" className="link-quiet" onClick={() => navigate('lens')}>
+          <button type="button" className="link-quiet" onClick={() => navigate('pick', { kind: 'lens' })}>
             {t('common.add')}
           </button>
         }

@@ -281,6 +281,25 @@ export const en = {
   'set.streetNight': 'wide open, let the lights glow',
   'set.streetDay': 'zone focus, f/5.6',
 
+  // Gear picker
+  'pick.bodyTitle': 'Add a camera',
+  'pick.lensTitle': 'Add a lens',
+  'pick.lead': 'Choose the brand, then the sensor size, then your model.',
+  'pick.brand': 'Brand',
+  'pick.sensor': 'Sensor size',
+  'pick.allSizes': 'All sizes',
+  'pick.models': 'Models ({n})',
+  'pick.search': 'Search, e.g. X-T5 or 16-55',
+  'pick.fitsMine': 'Only lenses that fit my cameras',
+  'pick.added': '{name} added',
+  'pick.addName': 'Add {name}',
+  'pick.inGear': '✓ in your gear',
+  'pick.none': 'Nothing found.',
+  'pick.noneFit': 'No lens of this brand fits your cameras. Untick «Only lenses that fit my cameras» to see all.',
+  'pick.chooseBrand': 'Choose a brand to see the models.',
+  'pick.manual': 'Not in the list? Enter it by hand',
+  'pick.catalogNote': 'Catalogue status mid-2026: Fujifilm from the X-T1 on, Nikon, Canon, Sony and OM System / Olympus from 2014 on, plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses.',
+
   // Spots
   'spots.overline': 'Your list + start list',
   'spots.title': 'Spots',

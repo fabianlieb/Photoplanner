@@ -2,7 +2,7 @@
 // shoot and starting settings (incl. the NPF rule for sharp stars).
 
 import { THRESHOLDS } from './thresholds';
-import type { Accessory, Body, Gear, Genre, KitItem, Lens, LightWindow, SensorFormat, SettingLine, Spot, Text } from './types';
+import type { Accessory, Body, Gear, Genre, KitItem, Lens, LightWindow, SettingLine, Spot, Text } from './types';
 
 const G = THRESHOLDS.gear;
 
@@ -21,18 +21,25 @@ export interface Combo {
   macro: boolean;
 }
 
-export const cropFactor = (s: SensorFormat): number => G.cropFactor[s];
+/** Crop factor of a body: its own (Canon APS-C 1.6) or the default of its sensor format. */
+export const cropFactor = (body: Pick<Body, 'sensor' | 'crop'>): number => body.crop ?? G.cropFactor[body.sensor];
 
 const normalizeMount = (m: string) => m.trim().toLowerCase().replace(/[\s-]+/g, '');
 
+/** Body mounts that also take lenses of other mounts (Canon APS-C DSLRs take EF and EF-S lenses). */
+const ALSO_ACCEPTS: Record<string, string[]> = { canonefs: ['canonef'] };
+
 export function lensFits(body: Body, lens: Lens): boolean {
-  return !body.fixedLens && normalizeMount(body.mount) !== '' && normalizeMount(body.mount) === normalizeMount(lens.mount);
+  if (body.fixedLens) return false;
+  const b = normalizeMount(body.mount);
+  const l = normalizeMount(lens.mount);
+  return b !== '' && (b === l || (ALSO_ACCEPTS[b]?.includes(l) ?? false));
 }
 
 export function combos(gear: Gear): Combo[] {
   const out: Combo[] = [];
   for (const body of gear.bodies) {
-    const crop = cropFactor(body.sensor);
+    const crop = cropFactor(body);
     if (body.fixedLens) {
       const f = body.fixedLens;
       out.push({
@@ -143,7 +150,8 @@ export function focalGaps(gear: Gear): { from: number; to: number }[] {
 // t = (35 × N + 30 × p) / f, with N = f-number, p = pixel pitch in µm, f = real focal length in mm.
 
 export function pixelPitchMicrons(body: Body): number {
-  const width = G.sensorWidthMm[body.sensor];
+  // A body with its own crop factor (Canon APS-C): width from the crop, else from the format.
+  const width = body.crop ? 36 / body.crop : G.sensorWidthMm[body.sensor];
   const aspect = G.aspect[body.sensor];
   const horizontalPixels = Math.sqrt(Math.max(1, body.megapixels) * 1e6 * aspect);
   return (width / horizontalPixels) * 1000;
@@ -155,7 +163,7 @@ export function npfSeconds(body: Body, focal: number, aperture: number): number 
 
 function bestAstroCombo(cs: Combo[]): Combo {
   // Most light: shortest focal and widest aperture; prefer larger sensors.
-  return [...cs].sort((a, b) => a.eqMin - b.eqMin || a.maxAperture - b.maxAperture || cropFactor(a.body.sensor) - cropFactor(b.body.sensor))[0] as Combo;
+  return [...cs].sort((a, b) => a.eqMin - b.eqMin || a.maxAperture - b.maxAperture || cropFactor(a.body) - cropFactor(b.body))[0] as Combo;
 }
 
 function smallestStreetCombo(cs: Combo[]): Combo {
@@ -220,13 +228,13 @@ export function kitFor(gear: Gear, ctx: KitContext): Kit {
     // Prefer a lens that covers ~24 mm equivalent (a wide zoom) over an ultra-wide prime.
     const covers24 = own.filter((c) => c.eqMin <= G.landscape.wideEq && c.eqMax >= G.landscape.wideEq);
     const wide = (covers24.length > 0 ? [...covers24].sort((a, b) => b.eqMax - b.eqMin - (a.eqMax - a.eqMin)) : [...own].sort((a, b) => a.eqMin - b.eqMin))[0] as Combo;
-    addCombo(wide, { key: 'kit.wide', params: { from: wide.minFocal, to: Math.min(wide.maxFocal, Math.round(G.landscape.anyEq / cropFactor(main.sensor))) } });
+    addCombo(wide, { key: 'kit.wide', params: { from: wide.minFocal, to: Math.min(wide.maxFocal, Math.round(G.landscape.anyEq / cropFactor(main))) } });
     const tele = [...own].sort((a, b) => b.eqMax - a.eqMax)[0];
-    if (tele && tele !== wide && tele.eqMax >= G.landscape.teleEq) addCombo(tele, { key: 'kit.tele', params: { from: Math.max(tele.minFocal, Math.round(G.landscape.teleEq / cropFactor(main.sensor))), to: tele.maxFocal } });
+    if (tele && tele !== wide && tele.eqMax >= G.landscape.teleEq) addCombo(tele, { key: 'kit.tele', params: { from: Math.max(tele.minFocal, Math.round(G.landscape.teleEq / cropFactor(main))), to: tele.maxFocal } });
     const f = wideFocal(wide);
     const lowLight = window !== 'day';
     settings.push({ focal: f, aperture: 8, iso: '100', shutter: lowLight ? 'bracket' : 'auto', ...(lowLight ? { extra: { key: 'set.bracket' } } : {}) });
-    if (tele && tele !== wide && tele.eqMax >= G.landscape.teleEq) settings.push({ focal: Math.min(tele.maxFocal, Math.max(tele.minFocal, Math.round(300 / cropFactor(main.sensor)))), aperture: 8, iso: '200', shutter: '1/250' });
+    if (tele && tele !== wide && tele.eqMax >= G.landscape.teleEq) settings.push({ focal: Math.min(tele.maxFocal, Math.max(tele.minFocal, Math.round(300 / cropFactor(main)))), aperture: 8, iso: '200', shutter: '1/250' });
     if (has(gear, 'tripod')) items.push(accItem('tripod', lowLight ? { key: 'kit.tripodBracket' } : undefined));
     if (has(gear, 'remote') && lowLight) items.push(accItem('remote'));
     if (window === 'day' && has(gear, 'polarizer')) items.push(accItem('polarizer', { key: 'kit.polarizer' }));
@@ -249,7 +257,7 @@ export function kitFor(gear: Gear, ctx: KitContext): Kit {
     const streetOk = cs.filter((c) => c.eqMin <= G.street.maxEq && c.eqMax >= G.street.minEq);
     const best = smallestStreetCombo(streetOk.length > 0 ? streetOk : cs);
     addCombo(best, best.body.fixedLens ? { key: 'kit.streetLens' } : { key: 'kit.street35' });
-    const focal = Math.min(best.maxFocal, Math.max(best.minFocal, Math.round(35 / cropFactor(best.body.sensor))));
+    const focal = Math.min(best.maxFocal, Math.max(best.minFocal, Math.round(35 / cropFactor(best.body))));
     if (window === 'night' || window === 'sunset') settings.push({ focal, aperture: best.maxAperture, iso: 'auto', shutter: '1/60', extra: { key: 'set.streetNight' } });
     else settings.push({ focal, aperture: 5.6, iso: 'auto', shutter: '1/250', extra: { key: 'set.streetDay' } });
   }
@@ -266,12 +274,12 @@ export function kitFor(gear: Gear, ctx: KitContext): Kit {
 function mainBody(cs: Combo[]): Body {
   const interchangeable = cs.filter((c) => !c.body.fixedLens);
   const pool = interchangeable.length > 0 ? interchangeable : cs;
-  return [...pool].sort((a, b) => cropFactor(a.body.sensor) - cropFactor(b.body.sensor) || b.body.megapixels - a.body.megapixels)[0]?.body as Body;
+  return [...pool].sort((a, b) => cropFactor(a.body) - cropFactor(b.body) || b.body.megapixels - a.body.megapixels)[0]?.body as Body;
 }
 
 function wideFocal(c: Combo): number {
   // Around 24 mm equivalent, within the lens range.
-  const target = Math.round(24 / cropFactor(c.body.sensor));
+  const target = Math.round(24 / cropFactor(c.body));
   return Math.min(c.maxFocal, Math.max(c.minFocal, target));
 }
 

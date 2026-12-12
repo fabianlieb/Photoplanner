@@ -281,6 +281,25 @@ export const de: Record<TextKey, string> = {
   'set.streetNight': 'Offenblende, Lichter leuchten lassen',
   'set.streetDay': 'Zonenfokus, f/5.6',
 
+  // Gear picker
+  'pick.bodyTitle': 'Kamera hinzufügen',
+  'pick.lensTitle': 'Objektiv hinzufügen',
+  'pick.lead': 'Wähle die Marke, dann die Sensorgrösse, dann dein Modell.',
+  'pick.brand': 'Marke',
+  'pick.sensor': 'Sensorgrösse',
+  'pick.allSizes': 'Alle Grössen',
+  'pick.models': 'Modelle ({n})',
+  'pick.search': 'Suchen, z. B. X-T5 oder 16-55',
+  'pick.fitsMine': 'Nur Objektive, die an meine Kameras passen',
+  'pick.added': '{name} hinzugefügt',
+  'pick.addName': '{name} hinzufügen',
+  'pick.inGear': '✓ in deiner Ausrüstung',
+  'pick.none': 'Nichts gefunden.',
+  'pick.noneFit': 'Kein Objektiv dieser Marke passt an deine Kameras. Häkchen bei «Nur Objektive, die an meine Kameras passen» entfernen, um alle zu sehen.',
+  'pick.chooseBrand': 'Wähle eine Marke, um die Modelle zu sehen.',
+  'pick.manual': 'Nicht in der Liste? Von Hand eintragen',
+  'pick.catalogNote': 'Katalog Stand Mitte 2026: Fujifilm ab X-T1, Nikon, Canon, Sony und OM System / Olympus ab 2014, dazu beliebte Objektive von Sigma, Tamron, Viltrox, Samyang und Laowa.',
+
   // Spots
   'spots.overline': 'Deine Liste + Startliste',
   'spots.title': 'Spots',
