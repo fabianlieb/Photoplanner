@@ -301,6 +301,7 @@ export const CATALOG_LENSES: CatalogLens[] = [
   lens('fujifilm', 'XF 23mm F1.4 R', fujiX, 'aps_c', 23, 23, 1.4),
   lens('fujifilm', 'XF 23mm F1.4 R LM WR', fujiX, 'aps_c', 23, 23, 1.4),
   lens('fujifilm', 'XF 23mm F2 R WR', fujiX, 'aps_c', 23, 23, 2),
+  lens('fujifilm', 'XF 23mm F2.8 R WR', fujiX, 'aps_c', 23, 23, 2.8),
   lens('fujifilm', 'XF 27mm F2.8 R WR', fujiX, 'aps_c', 27, 27, 2.8),
   lens('fujifilm', 'XF 30mm F2.8 R LM WR Macro', fujiX, 'aps_c', 30, 30, 2.8, true),
   lens('fujifilm', 'XF 33mm F1.4 R LM WR', fujiX, 'aps_c', 33, 33, 1.4),
