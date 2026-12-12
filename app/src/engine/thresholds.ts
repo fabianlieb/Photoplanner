@@ -70,6 +70,35 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Routed travel times (OSRM for the car, transport.opendata.ch for public transport; from the Weekendplanner)
+  routing: {
+    /** OSRM ignores traffic and winter roads: minutes × factor + extra. */
+    carFactor: 1.1,
+    carExtraMinutes: 10,
+    /** Start point sent to the services rounded to this many decimals (~1 km). */
+    startDecimals: 2,
+    /** Walking speed to and from stops, km/h (path ≈ air distance × 1.3). */
+    walkKmh: 4,
+    /** A stop farther than this (walking minutes) from the parking / start: not reachable by public transport. */
+    maxWalkMinutes: 45,
+    /** Timetable query: departures from this time on the Saturday. */
+    transitQueryTime: '06:00',
+    /** New public transport lookups per computation (the rest is estimated and looked up next time). */
+    transitLookupsPerRun: 120,
+    transitConcurrency: 4,
+    /** By public transport no departure before this time (first trains), minutes since midnight. */
+    transitFirstDeparture: 5 * 60 + 30,
+    /** Time to reach the stop after the shoot, minutes. */
+    transitReturnBufferMinutes: 10,
+    /** Cache lifetime, days. */
+    carCacheDays: 90,
+    transitCacheDays: 30,
+    stationCacheDays: 180,
+    /** Before routing, spots up to this factor × the travel limit (estimate) are considered. */
+    prefilterFactor: 1.4,
+  },
+
+  // -------------------------------------------------------------------------
   // Conditions per genre
   landscape: {
     /** Low cloud at the spot itself blocks the view. */

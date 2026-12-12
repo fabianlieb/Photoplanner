@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { getDb } from '../../data/db';
 import { getInput, getProfile, listSpots, newId, saveSpot, updateSpot } from '../../data/repositories';
 import { resolveStartPoint } from '../../data/planner';
+import { attachRoutedTravel } from '../../data/routing';
 import { travelFor } from '../../engine/travel';
 import type { Genre, Spot, StartPoint, TravelMode } from '../../engine/types';
 import { GENRES } from '../../engine/types';
@@ -23,10 +24,11 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
 
   useEffect(() => {
     const db = getDb();
-    void Promise.all([listSpots(db), getProfile(db), getInput(db)]).then(([s, p, i]) => {
-      setSpots(s);
+    void Promise.all([listSpots(db), getProfile(db), getInput(db)]).then(async ([s, p, i]) => {
       const sp = resolveStartPoint(i, p.startPoints);
       setStart({ ...(sp ? { sp } : {}), mode: i.travelMode });
+      // Real travel times where already known (cache only, no requests).
+      setSpots(sp ? await attachRoutedTravel(db, s, sp, i.travelMode) : s);
     });
   }, []);
 
@@ -59,8 +61,8 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
   const list = spots
     .filter((s) => (tab === 'mine' ? s.own || s.favorite || (s.shotCount ?? 0) > 0 : !s.own && (s.shotCount ?? 0) === 0))
     .filter((s) => filter === 'all' || s.genres[filter])
-    .map((s) => ({ s, travel: start.sp ? travelFor(s, start.sp, start.mode).minutes : undefined }))
-    .sort((a, b) => (a.travel ?? 0) - (b.travel ?? 0));
+    .map((s) => ({ s, travel: start.sp ? travelFor(s, start.sp, start.mode) : undefined }))
+    .sort((a, b) => (a.travel?.minutes ?? 0) - (b.travel?.minutes ?? 0));
 
   return (
     <>
@@ -120,7 +122,7 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
                   {highlights ? ` · ${highlights}` : ''}
                 </span>
                 <span className="meta">
-                  {[s.region, travel !== undefined ? t('spots.travel', { min: travel }) : undefined, (s.shotCount ?? 0) > 0 ? t('spots.shotCount', { n: s.shotCount ?? 0 }) : undefined, s.hidden ? t('spots.hidden') : undefined]
+                  {[s.region, travel && Number.isFinite(travel.minutes) ? t(travel.estimated ? 'spots.travel' : 'spots.travelExact', { min: travel.minutes }) : undefined, (s.shotCount ?? 0) > 0 ? t('spots.shotCount', { n: s.shotCount ?? 0 }) : undefined, s.hidden ? t('spots.hidden') : undefined]
                     .filter(Boolean)
                     .join(' · ')}
                 </span>

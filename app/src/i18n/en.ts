@@ -7,6 +7,7 @@ export const en = {
   'app.tagline': 'The right spot, in the right light, with the right lens.',
   'app.safariHint': 'You are in Safari. The app on the home screen keeps its own data – open it from its icon (Share → «Add to Home Screen»).',
   'app.sketchData': 'Spot coordinates are approximate – check before you go.',
+  'app.routing': 'Travel times: OSRM, map data © OpenStreetMap contributors · public transport: transport.opendata.ch',
   'tab.weekend': 'Weekend',
   'tab.map': 'Map',
   'tab.spots': 'Spots',
@@ -207,6 +208,18 @@ export const en = {
   's.home': 'Back home',
   's.overnight': 'Overnight nearby',
 
+  // Public transport
+  'transit.title': 'Train and bus',
+  'transit.aside': 'Timetable: transport.opendata.ch',
+  'transit.walks': '{to} min walk to {stop} · {from} min from the last stop to the parking or path',
+  'transit.searching': 'Looking up connections …',
+  'transit.offline': 'Timetable not reachable right now.',
+  'transit.out': 'There',
+  'transit.back': 'Back',
+  'transit.none': '{label}: no matching connection found.',
+  'transit.direct': 'direct',
+  'transit.changes': '{n}× change',
+
   // Gear
   'gear.overline': 'Inventory',
   'gear.title': 'Gear',
@@ -317,6 +330,7 @@ export const en = {
   'spots.shotCount': 'shot {n}×',
   'spots.neverShot': 'never shot',
   'spots.travel': '~{min} min',
+  'spots.travelExact': '{min} min',
   'spots.emptyMine': 'No own spots and no stars yet. Star spots under «Discover new» or add one above.',
   'spots.hidden': 'hidden',
   'spot.edit': 'Spot',

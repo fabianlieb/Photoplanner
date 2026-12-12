@@ -14,6 +14,21 @@ import { Notice, PageHead, RatingBadge, Section, showToast } from '../components
 import { compassDir, dayName, dayShort, factChips, fmtTime, genreName, modeName, rating, shortDate, suggestionTitle, windowName } from '../format';
 import { googleMapsUrl, swisstopoUrl } from '../geo';
 import { goBack } from '../router';
+import { TransitSection, transitTimes, useTransitConnections } from './TransitSection';
+
+/** Placeholder while loading (the transit hook must always run). */
+const EMPTY_SUGGESTION: Suggestion = {
+  id: '',
+  kind: 'single',
+  shoots: [],
+  score: 0,
+  conditionScore: 0,
+  isNew: false,
+  travel: { minutes: 0, estimated: true, mode: 'car', source: 'estimate' },
+  departure: 0,
+  returnHome: 0,
+  schedule: [],
+};
 
 interface Data {
   plan?: WeekendPlan;
@@ -26,6 +41,7 @@ interface Data {
 export function ShootView({ id }: { id: string }) {
   useLanguage();
   const [d, setD] = useState<Data>();
+  const transit = useTransitConnections(d?.s ?? EMPTY_SUGGESTION);
 
   useEffect(() => {
     const db = getDb();
@@ -75,6 +91,8 @@ export function ShootView({ id }: { id: string }) {
   const travel = t(s.travel.estimated ? 'shoot.travelEstimated' : 'shoot.travel', { min: s.travel.minutes, mode: modeName(s.travel.mode) });
   const lead = [firstSpot?.region, travel, firstSpot && firstSpot.walkMinutes > 0 ? t('shoot.walk', { min: firstSpot.walkMinutes }) : undefined].filter(Boolean).join(' · ');
   const navTarget = firstSpot ? (firstSpot.parking ?? firstSpot.point) : undefined;
+  // By train: leave and back home follow the actual connections.
+  const byTrain = transitTimes(s, transit.data);
 
   return (
     <>
@@ -119,13 +137,15 @@ export function ShootView({ id }: { id: string }) {
         );
       })}
 
+      <TransitSection s={s} data={transit.data} loading={transit.loading} />
+
       <Section title={t('shoot.schedule')}>
         <ol className="schedule">
           {s.schedule.map((item, i) => (
             <li key={i}>
               <strong className="sched-time">
                 {s.kind === 'twoDay' && item.day ? `${dayShort(item.day)} ` : ''}
-                {fmtTime(item.time)}
+                {fmtTime((item.kind === 'leave' ? byTrain.leave : item.kind === 'home' ? byTrain.home : undefined) ?? item.time)}
               </strong>
               <span>{tx(item.text)}</span>
             </li>

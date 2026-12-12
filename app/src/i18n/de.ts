@@ -7,6 +7,7 @@ export const de: Record<TextKey, string> = {
   'app.tagline': 'Der richtige Ort, im richtigen Licht, mit dem richtigen Objektiv.',
   'app.safariHint': 'Du bist in Safari. Die App auf dem Home-Bildschirm hat eigene Daten – öffne sie über ihr Symbol (Teilen → «Zum Home-Bildschirm»).',
   'app.sketchData': 'Koordinaten der Spots sind ungefähr – vor der Fahrt prüfen.',
+  'app.routing': 'Fahrzeiten: OSRM, Kartendaten © OpenStreetMap-Mitwirkende · ÖV: transport.opendata.ch',
   'tab.weekend': 'Wochenende',
   'tab.map': 'Karte',
   'tab.spots': 'Spots',
@@ -207,6 +208,18 @@ export const de: Record<TextKey, string> = {
   's.home': 'Zurück zu Hause',
   's.overnight': 'Übernachtung in der Nähe',
 
+  // Public transport
+  'transit.title': 'ÖV-Verbindung',
+  'transit.aside': 'Fahrplan: transport.opendata.ch',
+  'transit.walks': '{to} min zu Fuss zur Haltestelle {stop} · {from} min von der letzten Haltestelle zum Parkplatz bzw. Weg',
+  'transit.searching': 'Verbindung wird gesucht …',
+  'transit.offline': 'Fahrplan gerade nicht erreichbar.',
+  'transit.out': 'Hin',
+  'transit.back': 'Zurück',
+  'transit.none': '{label}: keine passende Verbindung gefunden.',
+  'transit.direct': 'direkt',
+  'transit.changes': '{n}× umsteigen',
+
   // Gear
   'gear.overline': 'Inventar',
   'gear.title': 'Ausrüstung',
@@ -317,6 +330,7 @@ export const de: Record<TextKey, string> = {
   'spots.shotCount': '{n}× fotografiert',
   'spots.neverShot': 'noch nie fotografiert',
   'spots.travel': '~{min} min',
+  'spots.travelExact': '{min} min',
   'spots.emptyMine': 'Noch keine eigenen Spots und keine Sterne. Markiere Spots unter «Neues entdecken» oder füge oben einen hinzu.',
   'spots.hidden': 'ausgeblendet',
   'spot.edit': 'Spot',

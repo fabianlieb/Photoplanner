@@ -1,11 +1,13 @@
 // Computes and stores the weekend plan: profile + gear + spots + weather → engine → IndexedDB.
 
 import { maxTravelMinutes, suggest } from '../engine/suggest';
+import { THRESHOLDS } from '../engine/thresholds';
 import { travelFor } from '../engine/travel';
 import type { DayKey, Genre, IsoDate, LatLon, StartPoint, Suggestion, WeekendInput } from '../engine/types';
 import { upcomingWeekend, zurichHour, zurichMinutes, zurichToday } from '../engine/util';
 import type { PhotoDB, WeekendPlan } from './db';
 import { getGear, getInput, getProfile, listSpots } from './repositories';
+import { attachRoutedTravel, type RoutingFetch } from './routing';
 import { loadWeather } from './weatherService';
 
 /** A plan older than this is recomputed when the home screen opens, hours. */
@@ -47,7 +49,7 @@ export function planIsStale(plan: WeekendPlan | undefined, input: WeekendInput, 
   return now.getTime() - Date.parse(plan.createdAt) > PLAN_MAX_AGE_HOURS * 3600000;
 }
 
-export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boolean; here?: LatLon } = {}): Promise<WeekendPlan> {
+export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boolean; here?: LatLon; routingFetch?: RoutingFetch } = {}): Promise<WeekendPlan> {
   const now = opts.now ?? new Date();
   const [profile, gear, input, allSpots] = await Promise.all([getProfile(db), getGear(db), getInput(db), listSpots(db)]);
   const startPoint = resolveStartPoint(input, profile.startPoints, opts.here);
@@ -56,9 +58,20 @@ export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boole
   const days = currentWeekend(now);
   const weekend = weekendKey(days);
   const enabled = (Object.keys(profile.genres) as Genre[]).filter((g) => profile.genres[g].enabled);
-  // Only spots within reach get a weather request (the engine checks travel again in detail).
+  // Spots roughly within reach get real travel times (OSRM / timetable, cached); only those really within
+  // reach get a weather request. The engine checks travel again in detail.
   const limit = maxTravelMinutes(input, input.allowOvernight);
-  const spots = allSpots.filter((s) => !s.hidden && enabled.some((g) => s.genres[g]) && travelFor(s, startPoint, input.travelMode).minutes <= limit);
+  const near = allSpots.filter(
+    (s) => !s.hidden && enabled.some((g) => s.genres[g]) && travelFor(s, startPoint, input.travelMode).minutes <= limit * THRESHOLDS.routing.prefilterFactor,
+  );
+  const routed = await attachRoutedTravel(db, near, startPoint, input.travelMode, {
+    now,
+    fetchMissing: true,
+    ...(days.sat || days.sun ? { date: (days.sat ?? days.sun) as IsoDate } : {}),
+    priority: near.filter((s) => s.favorite).map((s) => s.id),
+    ...(opts.routingFetch ? { fetchFn: opts.routingFetch } : {}),
+  });
+  const spots = routed.filter((s) => travelFor(s, startPoint, input.travelMode).minutes <= limit);
 
   const weather = await loadWeather(db, spots, { now, forceRefresh: opts.force === true });
   const today = zurichToday(now);

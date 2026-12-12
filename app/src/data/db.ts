@@ -2,6 +2,7 @@
 
 import { Dexie, type Table } from 'dexie';
 import type { IsoDate, PlanResult, PointDayWeather, Spot, StartPoint, Suggestion, WeekendInput } from '../engine/types';
+import type { TravelCacheRow } from './routing';
 
 export interface SettingsRow<T = unknown> {
   key: string;
@@ -36,6 +37,7 @@ export class PhotoDB extends Dexie {
   spots!: Table<Spot, string>;
   plans!: Table<WeekendPlan, string>;
   weatherCache!: Table<WeatherCacheRow, string>;
+  travelCache!: Table<TravelCacheRow, string>;
 
   constructor(name = 'photoplanner') {
     super(name);
@@ -45,6 +47,8 @@ export class PhotoDB extends Dexie {
       plans: 'weekend',
       weatherCache: 'key, fetchedAt',
     });
+    // Routed travel times (OSRM, timetable).
+    this.version(2).stores({ travelCache: 'id' });
   }
 }
 

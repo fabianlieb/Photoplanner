@@ -98,7 +98,7 @@ export function Attribution() {
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
         {ATTRIBUTION_LICENSE}
       </a>
-      ) · Maps © swisstopo · {t('app.sketchData')}
+      ) · Maps © swisstopo · {t('app.routing')} · {t('app.sketchData')}
     </footer>
   );
 }

@@ -8,7 +8,7 @@ import { conditions } from './conditions';
 import { gearExclusion, kitFor } from './gear';
 import { approachMinutes, planTiming, scheduleItems, type ShootTiming } from './schedule';
 import { THRESHOLDS } from './thresholds';
-import { estimateMinutes, travelDestination, travelFor } from './travel';
+import { earliestDeparture, estimateMinutes, travelDestination, travelFor } from './travel';
 import type {
   DayKey,
   DayWindows,
@@ -92,6 +92,8 @@ export function suggest(ctx: PlanContext): PlanResult {
   const drop = (r: ExclusionReason) => {
     excluded[r] = (excluded[r] ?? 0) + 1;
   };
+  // By train not before the first connections.
+  const departFrom = { earliestStart: earliestDeparture(profile.earliestStart, input.travelMode) };
   const twoDayPossible = input.allowOvernight && !!days.sat && !!days.sun && input.windows.sat.length > 0 && input.windows.sun.length > 0;
   const options: Option[] = [];
 
@@ -139,7 +141,7 @@ export function suggest(ctx: PlanContext): PlanResult {
             drop('windowNotTicked');
             continue;
           }
-          const timing = planTiming(spot, dw, window, genre, travel.minutes, profile);
+          const timing = planTiming(spot, dw, window, genre, travel.minutes, departFrom);
           if (typeof timing === 'string') {
             drop(timing);
             continue;
@@ -290,7 +292,7 @@ function bestTwoDay(options: Option[], ctx: PlanContext, picked: Option[]): Sugg
       // Worth staying overnight: at least one spot is beyond a day trip, or the journey is long anyway.
       if (!a.overnightOnly && !b.overnightOnly && a.travel.minutes < t.overnightWorthTravelMinutes) continue;
       const between = a.spot.id === b.spot.id ? 0 : estimateMinutes(travelDestination(a.spot), travelDestination(b.spot), ctx.input.travelMode);
-      const bTiming = planTiming(b.spot, b.dw, b.shoot.window, b.shoot.genre, between, ctx.profile, b.travel.minutes);
+      const bTiming = planTiming(b.spot, b.dw, b.shoot.window, b.shoot.genre, between, { earliestStart: earliestDeparture(ctx.profile.earliestStart, ctx.input.travelMode) }, b.travel.minutes);
       if (typeof bTiming === 'string') continue;
       const aTiming = a.timing;
       const score = (a.score + b.score) / 2 + THRESHOLDS.selection.twoDayBonus;

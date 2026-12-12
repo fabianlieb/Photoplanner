@@ -42,6 +42,30 @@ export interface TimeWindow {
 // ---------------------------------------------------------------------------
 // Profile
 
+export interface StationRef {
+  id: string;
+  name: string;
+}
+
+/** Public transport legs behind a routed travel time. */
+export interface TransitInfo {
+  from: StationRef;
+  to: StationRef;
+  /** Walk from the start point to the first stop, minutes. */
+  walkToMinutes: number;
+  /** Walk from the last stop to the parking / start of the walk, minutes. */
+  walkFromMinutes: number;
+}
+
+/** Travel time from a routing service for one start point and mode (attached by the planner, not stored). */
+export interface RoutedTravel {
+  startKey: string;
+  mode: TravelMode;
+  /** Infinity: not reachable (no stop within walking distance, no connection). */
+  minutes: number;
+  transit?: TransitInfo;
+}
+
 export interface StartPoint {
   id: string;
   name: string;
@@ -192,6 +216,8 @@ export interface Spot {
   shotCount?: number;
   /** Own travel times per start point id, minutes one way. */
   travelMinutes?: Record<string, number>;
+  /** Routed travel time for the current start point (attached by the planner, not stored). */
+  routedTravel?: RoutedTravel;
   note?: string;
   link?: string;
 }
@@ -343,6 +369,9 @@ export interface TravelTime {
   minutes: number;
   estimated: boolean;
   mode: TravelMode;
+  /** own: your own value · routed: OSRM / timetable · estimate: from the air distance */
+  source: 'own' | 'routed' | 'estimate';
+  transit?: TransitInfo;
 }
 
 /** One shoot at one spot in one light window. */
