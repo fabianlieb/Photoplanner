@@ -1,0 +1,181 @@
+// All tunable limits of the decision engine live in this one file.
+// Adjust after the test weekends; every value is plain data.
+//
+// Score ramps: a value at `bad` scores 0, at `good` scores 100, linear in between.
+// `bad` may be larger than `good` (e.g. wind: 60 km/h bad, 20 km/h good).
+
+export interface Ramp {
+  bad: number;
+  good: number;
+}
+
+export const THRESHOLDS = {
+  // -------------------------------------------------------------------------
+  // Sun altitude angles (degrees) that bound the light windows
+  sun: {
+    blueHourLower: -8,
+    blueHourUpper: -4,
+    goldenHourUpper: 6,
+    /** Astronomical twilight: below this the sky is fully dark. */
+    darkSky: -18,
+  },
+
+  // -------------------------------------------------------------------------
+  // Fog sea heuristic (from the Weekendplanner). Evaluated in the shoot's window.
+  fogSea: {
+    window: { start: 6 * 60, end: 10 * 60 },
+    /** Minimum low cloud at the valley point, %. */
+    valleyLowCloudMin: 70,
+    /** Maximum total cloud at the spot, %. */
+    summitCloudMax: 30,
+    /** Spot temperature minus valley temperature must be at least this (inversion), °C. */
+    inversionMinDelta: 0,
+    /** Spot must be this much higher than the valley point, metres. */
+    minHeightDifference: 300,
+    /** Likelihood at or above which a fog sea is mentioned. */
+    likelyAt: 70,
+  },
+
+  // -------------------------------------------------------------------------
+  // Time
+  time: {
+    /** Minimum length of the night window, minutes (if «night until» is early). */
+    minNightMinutes: 60,
+    /** At the spot this long before the window starts (setting up), minutes. */
+    setupMinutes: 15,
+    /** Buffer between leaving and arriving (parking, getting ready), minutes. */
+    bufferMinutes: 10,
+    /** Day window: time spent at the spot, minutes. */
+    dayShootMinutes: 150,
+    /** Night window: time spent at the spot, at most, minutes. */
+    nightShootMinutes: 180,
+    /** Planning on the day itself: leave at the earliest this long after now, minutes. */
+    readyMinutes: 20,
+    /** Two days are worth a longer journey: the travel limit is this much higher, minutes. */
+    overnightExtraTravelMinutes: 60,
+    /** Two-day trips: the two spots at most this far apart, km. */
+    overnightMaxDistanceKm: 25,
+    /** Within the day-trip limit, staying overnight is only suggested from this travel time on, minutes. */
+    overnightWorthTravelMinutes: 90,
+  },
+
+  // -------------------------------------------------------------------------
+  // Travel estimate when no own travel time is stored
+  travelEstimate: {
+    /** Road distance ≈ air distance × factor. */
+    roadFactor: 1.3,
+    averageSpeedKmh: 70,
+    fixedMinutes: 10,
+    transit: { roadFactor: 1.4, averageSpeedKmh: 40, fixedMinutes: 30 },
+  },
+
+  // -------------------------------------------------------------------------
+  // Conditions per genre
+  landscape: {
+    /** Low cloud at the spot itself blocks the view. */
+    lowCloudAtSpot: { bad: 70, good: 15 } as Ramp,
+    /** Mid + high clouds: some are good for colour. Score 100 between idealMin and idealMax. */
+    colourClouds: { zeroAt: 100, idealMin: 20, idealMax: 60, emptySkyScore: 55 },
+    visibility: { bad: 2000, good: 30000 } as Ramp,
+    visibilityProxyCloud: { bad: 95, good: 30 } as Ramp,
+    gusts: { bad: 60, good: 20 } as Ramp,
+    precipitation: { bad: 2, good: 0 } as Ramp,
+    weightsClear: { clouds: 0.35, visibility: 0.2, lowCloud: 0.3, wind: 0.1, precipitation: 0.05 },
+    weightsFogSea: { fogSea: 0.55, lowCloud: 0.15, clouds: 0.15, visibility: 0.1, wind: 0.05 },
+    /** Day window: harsh light, so the score is scaled down. */
+    dayFactor: 0.85,
+    /** Reflections: gusts below this at a lake. */
+    calmGustMax: 15,
+    calmBonus: 6,
+    /** Fresh snow (cm in 72 h) worth a bonus. */
+    freshSnowMin: 5,
+    freshSnowBonus: 5,
+  },
+
+  astro: {
+    cloud: { bad: 60, good: 10 } as Ramp,
+    precipitation: { bad: 1, good: 0 } as Ramp,
+    gusts: { bad: 50, good: 15 } as Ramp,
+    /** Moon below this illumination does not disturb. */
+    moonHarmless: 0.25,
+    weights: { cloud: 0.5, moon: 0.3, precipitation: 0.1, wind: 0.1 },
+    /** Days around a meteor shower peak with a bonus. */
+    meteorDays: 1,
+    meteorBonus: 8,
+  },
+
+  wildlife: {
+    precipitation: { bad: 3, good: 0 } as Ramp,
+    gusts: { bad: 50, good: 20 } as Ramp,
+    visibility: { bad: 500, good: 10000 } as Ramp,
+    weights: { precipitation: 0.5, wind: 0.3, visibility: 0.2 },
+    /** Animals are most active at dawn and dusk. */
+    activeWindowBonus: 10,
+    base: 0.9,
+  },
+
+  street: {
+    /** Precipitation in the window, mm: dry, light rain (reflections), heavy rain. */
+    dryScore: 75,
+    lightRainScore: 90,
+    lightRainMax: 3,
+    heavyRainScore: 50,
+    gusts: { bad: 60, good: 20 } as Ramp,
+    /** City lights: bonus in the sunset and night windows. */
+    lightsBonus: 8,
+    /** Fog in town: low cloud and poor visibility. */
+    fogLowCloud: 90,
+    fogBonus: 8,
+    christmasBonus: 5,
+    /** Day window under a blue sky: hard light. */
+    daySunnyFactor: 0.85,
+  },
+
+  // -------------------------------------------------------------------------
+  // Scoring and selection
+  scoring: {
+    conditionWeight: 0.7,
+    fitWeight: 0.3,
+    /** Options below this condition score are not suggested. */
+    minConditionScore: 40,
+    interest: { love: 100, like: 80, sometimes: 55 },
+    /** Fit bonus for a spot never shot before. */
+    newSpotBonus: 10,
+    /** Fit bonus when the genre is the weekend's focus. */
+    focusBonus: 15,
+    /** Fit malus at the travel limit (linear from 0). */
+    travelMalus: 15,
+    /** Astro fit by darkness: Bortle class → points. */
+    bortle: { 1: 15, 2: 15, 3: 10, 4: 5, 5: 0, 6: -10, 7: -20, 8: -30, 9: -40 } as Record<number, number>,
+  },
+
+  selection: {
+    count: 3,
+    /** Score malus for a genre already among the suggestions (variety). */
+    sameGenreMalus: 8,
+    /** Score malus for the same day and window as an earlier suggestion. */
+    sameSlotMalus: 4,
+    /** A new spot gets a place if it is at most this many points behind the weakest suggestion. */
+    newSpotTolerance: 12,
+    /** The best two-day trip replaces the weakest suggestion if at most this many points behind. */
+    twoDayTolerance: 8,
+    /** Two-day trips get this bonus (one journey, two shoots). */
+    twoDayBonus: 5,
+  },
+
+  // -------------------------------------------------------------------------
+  // Gear
+  gear: {
+    cropFactor: { full_frame: 1, aps_c: 1.5, mft: 2, medium_format: 0.79, one_inch: 2.7 },
+    /** Sensor width in mm (for the pixel pitch of the NPF rule). */
+    sensorWidthMm: { full_frame: 36, aps_c: 23.5, mft: 17.3, medium_format: 43.8, one_inch: 13.2 },
+    /** Width : height of the sensor. */
+    aspect: { full_frame: 1.5, aps_c: 1.5, mft: 4 / 3, medium_format: 4 / 3, one_inch: 1.5 },
+    landscape: { wideEq: 24, anyEq: 35, teleEq: 100 },
+    astro: { wideEq: 24, aperture: 2.8, limitedWideEq: 35, limitedAperture: 4 },
+    wildlife: { readyEq: 400, limitedEq: 200 },
+    street: { minEq: 23, maxEq: 50 },
+    /** Microspikes: months, minimum walk (minutes) and elevation (m). */
+    microspikes: { months: [11, 12, 1, 2, 3, 4], minWalk: 20, minElevation: 800 },
+  },
+} as const;
