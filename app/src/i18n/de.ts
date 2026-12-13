@@ -251,6 +251,25 @@ export const de: Record<TextKey, string> = {
   'photos.alt': 'Referenzbild {n}',
   'photos.failed': 'Dieses Bild konnte nicht gelesen werden.',
 
+  // In season
+  'season.title': 'Saison',
+  'season.soon': 'Bald',
+  'season.from': '{item} ab {date}',
+  'season.ibexRut': 'Steinbockbrunft',
+  'season.chamoisRut': 'Gämsbrunft',
+  'season.redDeerRut': 'Hirschbrunft',
+  'season.waterbirds': 'Überwinternde Wasservögel',
+  'season.birdMigration': 'Vogelzug',
+  'season.marmots': 'Murmeltiere',
+  'season.larchGold': 'Lärchengold',
+  'season.autumnColours': 'Herbstfarben',
+  'season.crocus': 'Krokuswiesen',
+  'season.alpineFlowers': 'Alpenblumen',
+  'season.fogSeaSeason': 'Nebelmeer-Saison',
+  'season.christmasMarkets': 'Weihnachtsmärkte',
+  'season.milkyWay': 'Milchstrassen-Saison',
+  'r.season': 'Saison: {item}.',
+
   // Gear
   'gear.overline': 'Inventar',
   'gear.title': 'Ausrüstung',

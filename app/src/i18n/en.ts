@@ -251,6 +251,25 @@ export const en = {
   'photos.alt': 'Reference photo {n}',
   'photos.failed': 'This picture could not be read.',
 
+  // In season
+  'season.title': 'In season',
+  'season.soon': 'Soon',
+  'season.from': '{item} from {date}',
+  'season.ibexRut': 'Ibex rut',
+  'season.chamoisRut': 'Chamois rut',
+  'season.redDeerRut': 'Red deer rut',
+  'season.waterbirds': 'Wintering waterbirds',
+  'season.birdMigration': 'Bird migration',
+  'season.marmots': 'Marmots',
+  'season.larchGold': 'Larch gold',
+  'season.autumnColours': 'Autumn colours',
+  'season.crocus': 'Crocus meadows',
+  'season.alpineFlowers': 'Alpine flowers',
+  'season.fogSeaSeason': 'Fog-sea season',
+  'season.christmasMarkets': 'Christmas markets',
+  'season.milkyWay': 'Milky Way season',
+  'r.season': '{item} season.',
+
   // Gear
   'gear.overline': 'Inventory',
   'gear.title': 'Gear',

@@ -11,6 +11,7 @@ import { Notice, PageHead } from '../components';
 import { exclusionSummary, settingsLine, updatedLabel, weekendDates } from '../format';
 import { currentPosition } from '../location';
 import { navigate } from '../router';
+import { SeasonLine } from './SeasonLine';
 import { SuggestionCard } from './SuggestionCard';
 
 interface State {
@@ -67,6 +68,8 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
           <span className="settings-edit">{t('weekend.change')}</span>
         </button>
       )}
+
+      {(days.sat ?? days.sun) && <SeasonLine date={(days.sat ?? days.sun) as string} />}
 
       {noGear && (
         <Notice tone="warn">

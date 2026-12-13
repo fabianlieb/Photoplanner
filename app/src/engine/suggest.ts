@@ -7,6 +7,7 @@
 import { conditions } from './conditions';
 import { gearExclusion, kitFor } from './gear';
 import { approachMinutes, planTiming, scheduleItems, type ShootTiming } from './schedule';
+import { seasonFor } from './season';
 import { THRESHOLDS } from './thresholds';
 import { earliestDeparture, estimateMinutes, travelDestination, travelFor } from './travel';
 import type {
@@ -162,6 +163,9 @@ export function suggest(ctx: PlanContext): PlanResult {
           }
           const kit = kitFor(gear, { genre, window, spot, month: Number(date.slice(5, 7)) });
           const fit = fitScore(spot, genre, travel.minutes, ctx);
+          // In season (rut, larch gold …): bonus on the total and the reason first.
+          const season = seasonFor(spot, genre, date)[0];
+          const condWithSeason = season ? { ...cond, reasons: [{ key: 'r.season', params: { item: `@season.${season.id}` } }, ...cond.reasons].slice(0, 3) } : cond;
           const shoot: Shoot = {
             spotId: spot.id,
             spotName: spot.name,
@@ -171,12 +175,12 @@ export function suggest(ctx: PlanContext): PlanResult {
             date,
             window,
             onSpot: timing.onSpot,
-            conditions: cond,
+            conditions: condWithSeason,
             kit: kit.items,
             settings: kit.settings,
             ...(window === 'sunrise' ? { sunAzimuth: Math.round(dw.astro.sunriseAzimuth) } : window === 'sunset' ? { sunAzimuth: Math.round(dw.astro.sunsetAzimuth) } : {}),
           };
-          options.push({ id: `${spot.id}|${genre}|${date}|${window}`, spot, shoot, dw, travel, timing, fit, score: combine(cond.score, fit), overnightOnly });
+          options.push({ id: `${spot.id}|${genre}|${date}|${window}`, spot, shoot, dw, travel, timing, fit, score: combine(cond.score, fit) + (season?.bonus ?? 0), overnightOnly });
         }
       }
     }

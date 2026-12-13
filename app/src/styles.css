@@ -2368,3 +2368,12 @@ button.gear-card {
   max-height: 60dvh;
   margin: 0 auto;
 }
+
+/* In season */
+.season-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 10px;
+}
