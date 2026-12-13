@@ -287,6 +287,14 @@ export const en = {
   'r.moonRiseBehind': 'Full moon rises behind {landmark} at {time}.',
   'r.moonSetBehind': 'Full moon sets behind {landmark} at {time}.',
 
+  // Key figures on the cards
+  'kf.onSpot': 'On spot',
+  'kf.car': 'By car',
+  'kf.transit': 'By train',
+  'kf.home': 'Back home',
+  'kf.twoDays': '2 days',
+  'kf.overnight': 'Overnight',
+
   // Milky Way
   'mw.title': 'Milky Way',
   'mw.up': 'Galactic core above 5° from {from} to {to}, highest {alt}° at {at} ({deg}°, {dir}).',

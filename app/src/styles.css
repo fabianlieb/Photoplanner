@@ -2369,14 +2369,6 @@ button.gear-card {
   margin: 0 auto;
 }
 
-/* In season */
-.season-line {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-left: 3px solid var(--accent);
-  padding: 4px 0 4px 10px;
-}
 
 /* Landmark alignments */
 .align-list {
@@ -2398,4 +2390,149 @@ button.gear-card {
 .input.narrow {
   width: 90px;
   margin-left: 8px;
+}
+
+/* Symbols (Weekendplanner style) */
+.mini-icon {
+  flex: none;
+  vertical-align: -3px;
+}
+.weather-chips,
+.icon-chips,
+.settings-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.weather-chips.large {
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px 14px;
+}
+/* Symbol + value, no box (the .chip toggle style above is for the light-window buttons). */
+.weather-chips .chip,
+.icon-chips .chip,
+.settings-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.weather-chips .chip .mini-icon,
+.icon-chips .chip .mini-icon {
+  color: var(--muted);
+}
+.weather-chips .chip-fog .mini-icon,
+.weather-chips .chip-fogTop .mini-icon,
+.weather-chips .chip-dry .mini-icon {
+  color: var(--accent);
+}
+.settings-chips .chip strong {
+  margin-right: 2px;
+}
+.icon-line {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.icon-line .mini-icon {
+  margin-top: 1px;
+}
+.info-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 10px;
+}
+.info-head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.icon-chips .chip.muted {
+  color: var(--muted);
+}
+
+/* Suggestion card: genre symbol, key figures */
+.sg-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sg-title {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sg-genres {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  margin-top: 1px;
+}
+.card-title-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.card-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.card-kind {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.kf-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--hair);
+  padding-top: 10px;
+}
+.kf {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.kf-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kf-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sg-kit {
+  color: var(--muted);
 }

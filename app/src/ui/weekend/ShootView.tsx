@@ -14,12 +14,13 @@ import { loadNowcast } from '../../data/nowcast';
 import { computeDayWindows } from '../../engine/windows';
 import { t, tx, useLanguage } from '../../i18n';
 import { Notice, PageHead, RatingBadge, Section, showToast } from '../components';
-import { compassDir, dayName, dayShort, factChips, fmtTime, genreName, modeName, rating, shootName, shortDate, spotNote, suggestionTitle, windowName } from '../format';
+import { compassDir, dayName, dayShort, fmtTime, genreName, modeName, rating, shootName, shortDate, spotNote, suggestionTitle, windowName } from '../format';
 import { googleMapsUrl, swisstopoUrl } from '../geo';
 import { goBack } from '../router';
 import { CalendarButton } from './CalendarButton';
 import { TransitSection, transitTimes, useTransitConnections } from './TransitSection';
 import { SpotShots } from '../spots/SpotShots';
+import { FactChips } from '../FactChips';
 
 /** Placeholder while loading (the transit hook must always run). */
 const EMPTY_SUGGESTION: Suggestion = {
@@ -120,11 +121,7 @@ export function ShootView({ id }: { id: string }) {
               </span>
             )}
             <p className="why">{sh.conditions.reasons.map(tx).join(' ')}</p>
-            <div className="fact-grid">
-              {factChips(sh.conditions.facts, sh.genre).map((f) => (
-                <span key={f}>{f}</span>
-              ))}
-            </div>
+            <FactChips facts={sh.conditions.facts} genre={sh.genre} large />
             {dw && <LightSection shoot={sh} dw={dw} />}
             {dw && spot && sh.genre === 'astro' && <MilkyWaySection shoot={sh} dw={dw} spot={spot} />}
             {dw && spot && (sh.genre === 'landscape' || sh.genre === 'street') && sh.window !== 'night' && <RainMoments shoot={sh} dw={dw} spot={spot} />}

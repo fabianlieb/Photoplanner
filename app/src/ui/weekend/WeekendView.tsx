@@ -6,9 +6,11 @@ import { getDb } from '../../data/db';
 import { NoStartPointError, computePlan, currentWeekend, getCurrentPlan, planIsStale } from '../../data/planner';
 import { getGear, getInput, getProfile } from '../../data/repositories';
 import type { Gear, Profile, WeekendInput } from '../../engine/types';
+import { DAY_KEYS, LIGHT_WINDOWS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Notice, PageHead } from '../components';
-import { exclusionSummary, settingsLine, updatedLabel, weekendDates } from '../format';
+import { dayShort, exclusionSummary, modeName, settingsLine, updatedLabel, weekendDates, windowName } from '../format';
+import { MiniIcon, WINDOW_ICON } from '../miniIcons';
 import { currentPosition } from '../location';
 import { navigate } from '../router';
 import { AuroraAlert } from './AuroraAlert';
@@ -66,7 +68,31 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
 
       {input && (
         <button type="button" className="settings-line" onClick={() => navigate('settings')}>
-          <span>{settingsLine(input, startName, days)}</span>
+          <span className="settings-chips" aria-label={settingsLine(input, startName, days)}>
+            {DAY_KEYS.filter((k) => days[k]).map((k) => (
+              <span key={k} className="chip" aria-hidden="true">
+                <strong>{dayShort(k)}</strong>
+                {input.windows[k].length > 0 ? (
+                  LIGHT_WINDOWS.filter((w) => input.windows[k].includes(w)).map((w) => <MiniIcon key={w} name={WINDOW_ICON[w]} title={windowName(w)} />)
+                ) : (
+                  <span className="muted">–</span>
+                )}
+              </span>
+            ))}
+            <span className="chip" aria-hidden="true">
+              <MiniIcon name={input.travelMode === 'transit' ? 'train' : 'car'} title={modeName(input.travelMode)} />
+              {t('common.hours', { n: input.maxTravelHours })}
+            </span>
+            <span className="chip" aria-hidden="true">
+              <MiniIcon name="pin" />
+              {startName}
+            </span>
+            {input.allowOvernight && (
+              <span className="chip" aria-hidden="true">
+                <MiniIcon name="bed" />
+              </span>
+            )}
+          </span>
           <span className="settings-edit">{t('weekend.change')}</span>
         </button>
       )}

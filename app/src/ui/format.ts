@@ -1,5 +1,6 @@
 // Display helpers: dates, windows, facts, ratings. All texts go through i18n.
 
+import type { MiniIconName } from './miniIcons';
 import type { ConditionFacts, DayKey, ExclusionReason, Genre, IsoDate, LightWindow, Shoot, Spot, Suggestion, TravelMode, WeekendInput } from '../engine/types';
 import { DAY_KEYS } from '../engine/types';
 import { formatTime } from '../engine/util';
@@ -79,6 +80,43 @@ export function factChips(f: ConditionFacts, genre: Genre): string[] {
   out.push(f.precipSum > 0 ? t('fact.precip', { n: f.precipSum }) : t('fact.dry'));
   if (f.newSnow72h) out.push(t('fact.snow', { n: f.newSnow72h }));
   return out;
+}
+
+export interface FactPart {
+  icon: MiniIconName;
+  /** Short value next to the symbol: «6 °C», «27 km/h». */
+  short: string;
+  /** Full words for screen readers and the tooltip. */
+  text: string;
+}
+
+/** Weather facts as symbol + short value, the most relevant first for the genre (like the Weekendplanner). */
+export function factParts(f: ConditionFacts, genre: Genre): FactPart[] {
+  const temp = f.tempMin === f.tempMax ? `${f.tempMin} °C` : `${f.tempMin}–${f.tempMax} °C`;
+  const parts: Record<string, FactPart | undefined> = {
+    temp: { icon: 'temp', short: temp, text: f.tempMin === f.tempMax ? t('fact.tempOne', { t: f.tempMin }) : t('fact.temp', { min: f.tempMin, max: f.tempMax }) },
+    fogSea: f.fogSea !== undefined && f.fogSea >= 30 ? { icon: 'fog', short: `${f.fogSea} %`, text: t('fact.fogSea', { n: f.fogSea }) } : undefined,
+    fogTop: f.fogTop !== undefined ? { icon: 'fogTop', short: `~${f.fogTop} m`, text: t('fact.fogTop', { m: f.fogTop }) } : undefined,
+    lowCloud: { icon: 'cloudLow', short: `${f.lowCloudMean} %`, text: t('fact.lowCloud', { n: f.lowCloudMean }) },
+    cloud: { icon: 'cloud', short: `${f.cloudMean} %`, text: t('fact.cloud', { n: f.cloudMean }) },
+    moon: f.moonIllumination !== undefined ? { icon: 'moon', short: `${Math.round(f.moonIllumination * 100)} %`, text: t('fact.moon', { n: Math.round(f.moonIllumination * 100) }) } : undefined,
+    wind: { icon: 'wind', short: `${f.gustMax} km/h`, text: t('fact.wind', { n: f.gustMax }) },
+    precip: f.precipSum > 0 ? { icon: 'rain', short: `${f.precipSum} mm`, text: t('fact.precip', { n: f.precipSum }) } : { icon: 'dry', short: t('fact.dry'), text: t('fact.dry') },
+    snow: f.newSnow72h ? { icon: 'snow', short: `${f.newSnow72h} cm`, text: t('fact.snow', { n: f.newSnow72h }) } : undefined,
+  };
+  const order: Record<Genre, string[]> = {
+    landscape: ['temp', 'fogSea', 'fogTop', 'lowCloud', 'cloud', 'wind', 'precip', 'snow'],
+    astro: ['temp', 'cloud', 'moon', 'wind', 'precip', 'snow'],
+    wildlife: ['temp', 'cloud', 'wind', 'precip', 'snow'],
+    street: ['temp', 'precip', 'cloud', 'wind', 'snow'],
+  };
+  return order[genre].map((k) => parts[k]).filter((p): p is FactPart => !!p);
+}
+
+/** «17 min», «1 h 49» */
+export function durationShort(min: number): string {
+  const m = Math.round(min);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
 }
 
 /** Overline of a suggestion card: «1 · Landscape · Sat · Sunrise» or «2 · Two days · Sat sunset + Sun sunrise». */

@@ -287,6 +287,14 @@ export const de: Record<TextKey, string> = {
   'r.moonRiseBehind': 'Vollmond geht um {time} hinter {landmark} auf.',
   'r.moonSetBehind': 'Vollmond geht um {time} hinter {landmark} unter.',
 
+  // Key figures on the cards
+  'kf.onSpot': 'Am Spot',
+  'kf.car': 'Anreise Auto',
+  'kf.transit': 'Anreise Zug',
+  'kf.home': 'Zurück',
+  'kf.twoDays': '2 Tage',
+  'kf.overnight': 'Übernachtung',
+
   // Milky Way
   'mw.title': 'Milchstrasse',
   'mw.up': 'Galaktisches Zentrum über 5° von {from} bis {to}, am höchsten {alt}° um {at} ({deg}°, {dir}).',

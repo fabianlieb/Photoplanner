@@ -10,6 +10,7 @@ import { computeDayWindows } from '../../engine/windows';
 import { t } from '../../i18n';
 import { Notice } from '../components';
 import { dayName } from '../format';
+import { MiniIcon } from '../miniIcons';
 
 export function AuroraAlert({ days, profile, startPointId }: { days: Partial<Record<DayKey, IsoDate>>; profile: Profile; startPointId?: string }) {
   const [kp, setKp] = useState<KpEntry[]>([]);
@@ -33,7 +34,10 @@ export function AuroraAlert({ days, profile, startPointId }: { days: Partial<Rec
   if (!best) return null;
   return (
     <Notice>
-      <strong>{t(best.a.level === 'visible' ? 'aurora.visible' : 'aurora.photo', { day: dayName(best.day), kp: Math.round(best.a.kp * 10) / 10 })}</strong>
+      <span className="icon-line">
+        <MiniIcon name="aurora" size={20} />
+        <strong>{t(best.a.level === 'visible' ? 'aurora.visible' : 'aurora.photo', { day: dayName(best.day), kp: Math.round(best.a.kp * 10) / 10 })}</strong>
+      </span>
       <br />
       <span className="small">{t('aurora.how')}</span>
       <br />
