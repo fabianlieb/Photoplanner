@@ -87,6 +87,7 @@ export async function ensureSeed(db: PhotoDB): Promise<void> {
         ...(old.shotCount !== undefined ? { shotCount: old.shotCount } : {}),
         ...(old.travelMinutes !== undefined ? { travelMinutes: old.travelMinutes } : {}),
         ...(old.shots !== undefined ? { shots: old.shots } : {}),
+        ...(old.landmark !== undefined ? { landmark: old.landmark } : {}),
       };
     });
     await db.spots.bulkPut(rows);

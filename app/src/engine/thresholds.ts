@@ -175,6 +175,21 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Sun / moon behind a landmark (alignment.ts)
+  alignment: {
+    /** Terrestrial refraction coefficient (light bends ~1/8 of the earth's curvature). */
+    refractionK: 0.13,
+    /** Body centre within this angle of the landmark's bearing, degrees (the sun is 0.53° wide). */
+    toleranceDeg: 0.6,
+    stepMinutes: 10,
+    /** Moon alignments listed from this illuminated fraction. */
+    minMoonFraction: 0.85,
+    /** Landscape bonus when an alignment falls in the window and the sky is not overcast. */
+    bonus: 10,
+    maxCloud: 80,
+  },
+
+  // -------------------------------------------------------------------------
   // Fog top from the pressure-level profile (fogTop.ts)
   fogTop: {
     /** A level is «in cloud» from this cloud cover (%) or relative humidity (%). */

@@ -2377,3 +2377,25 @@ button.gear-card {
   border-left: 3px solid var(--accent);
   padding: 4px 0 4px 10px;
 }
+
+/* Landmark alignments */
+.align-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.list-btn {
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--hair);
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.input.narrow {
+  width: 90px;
+  margin-left: 8px;
+}

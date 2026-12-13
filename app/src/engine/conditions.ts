@@ -3,6 +3,7 @@
 import { meteorShowerNear, moonAltitude, moonFractionAt } from './astro';
 import { fogSea } from './fogSea';
 import { auroraNight, type KpEntry } from './aurora';
+import { alignmentsOn, lineOfSight } from './alignment';
 import { coreWindow } from './milkyWay';
 import { rainbowChances, rainStop, type WeatherStep } from './rainbow';
 import { THRESHOLDS } from './thresholds';
@@ -159,6 +160,17 @@ function landscape({ window, date, dw, spot, weather }: ConditionInput): Conditi
   }
   if (window === 'sunrise') reasons.push({ key: 'r.sunriseAt', params: { time: formatTime(dw.astro.sunrise) } });
   if (window === 'sunset') reasons.push({ key: 'r.sunsetAt', params: { time: formatTime(dw.astro.sunset) } });
+
+  // Sun or (nearly full) moon rising / setting behind the spot's landmark in this window.
+  if (spot.landmark && window !== 'night' && mean(hours.map((h) => h.cloudCover)) < THRESHOLDS.alignment.maxCloud) {
+    const al = alignmentsOn(date, spot.point, lineOfSight(spot.point, spot.landmark)).find(
+      (a) => a.minutes >= w.start && a.minutes <= w.end && (a.body === 'sun' || (a.fraction ?? 0) >= THRESHOLDS.alignment.minMoonFraction),
+    );
+    if (al) {
+      score += THRESHOLDS.alignment.bonus;
+      reasons.unshift({ key: `r.${al.body}${al.event === 'rise' ? 'Rise' : 'Set'}Behind`, params: { landmark: spot.landmark.name, time: formatTime(al.minutes) } });
+    }
+  }
 
   // Rainbow (rain and low sun together) or a clearing after rain: dramatic light.
   if (window !== 'night') {

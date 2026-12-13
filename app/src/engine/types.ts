@@ -189,6 +189,15 @@ export type Highlight =
   | 'waterbirds'
   | 'birds';
 
+/** A peak or tower seen from a spot, for sun / moon alignments. */
+export interface Landmark {
+  name: string;
+  lat: number;
+  lon: number;
+  /** Top, m a.s.l. (terrain height; add a tower if it is the target). */
+  elevation: number;
+}
+
 /** A planned picture at a spot (composition note), ticked off when done. */
 export interface ShotNote {
   id: string;
@@ -236,6 +245,8 @@ export interface Spot {
   link?: string;
   /** Your shot list for this spot. */
   shots?: ShotNote[];
+  /** Peak or tower to line the sun / moon up with. */
+  landmark?: Landmark;
 }
 
 // ---------------------------------------------------------------------------
