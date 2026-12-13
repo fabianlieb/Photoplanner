@@ -165,6 +165,9 @@ export const de: Record<TextKey, string> = {
   'r.dryCalm': 'Trocken und ruhig.',
   'r.wildlifeMist': 'Morgendunst: Stimmung rund um die Tiere.',
   'r.wildlifeSoftLight': 'Bedeckt und trocken: weiches Licht, keine harten Schatten.',
+  'r.rainbow': 'Regenbogen wahrscheinlich {from}–{to}: Sonne {sun}° hinter dir, Blick nach {dir}.',
+  'r.clearing': 'Regen hört gegen {time} auf, dann Sonne: dramatisches Aufklaren.',
+  'r.rainStops': 'Regen hört gegen {time} auf: nasse Strassen und Spiegelungen.',
   'r.wetStreets': 'Nasse Strassen: Spiegelungen.',
   'r.cityFog': 'Nebel in der Stadt: stimmungsvolles Licht.',
   'r.cityLights': 'Stadtlichter zur blauen Stunde.',
@@ -243,6 +246,14 @@ export const de: Record<TextKey, string> = {
   'aurora.photo': 'Polarlicht möglich in der {day}nacht (Kp {kp})',
   'aurora.visible': 'Polarlicht wahrscheinlich in der {day}nacht (Kp {kp})',
   'aurora.how': 'Tief im Norden: dunklen Ort mit freiem Nordhorizont suchen, Weitwinkel, 5–15 s. Die Astro-Vorschläge prüfen die Wolken.',
+
+  // Rain stop and rainbow (15-minute forecast)
+  'rain.title': 'Regen und Regenbogen',
+  'rain.source': '15-Minuten-Prognose',
+  'rain.bow': 'Regenbogen wahrscheinlich {from}–{to}: Sonne {sun}° hoch hinter dir, Blick nach {dir} ({deg}°).',
+  'rain.stop': 'Regen hört um {time} auf.',
+  'rain.stopSun': 'Regen hört um {time} auf, dann Sonne.',
+  'rain.gone': 'Die 15-Minuten-Prognose zeigt in diesem Fenster keinen Regenbogen und kein Regenende mehr.',
 
   // Milky Way
   'mw.title': 'Milchstrasse',

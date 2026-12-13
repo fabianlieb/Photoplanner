@@ -175,6 +175,29 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Rainbow and rain stop (rainbow.ts)
+  rainbow: {
+    /** Sun altitude band: above the horizon, below the 42° of the bow. */
+    sunMin: 1,
+    sunMax: 40,
+    /** A step counts as wet from this much rain per hour, mm. */
+    wetPerHour: 0.2,
+    /** … and as dry below this, mm per hour. */
+    dryPerHour: 0.05,
+    /** Sunshine share of a step for «sun out». */
+    sunShare: 0.3,
+    /** Without sunshine data: sun out below this cloud cover, %. */
+    sunCloudMax: 60,
+    /** Look this long before the window for rain that stops, minutes. */
+    lookBackMinutes: 120,
+    /** Stays dry at least this long after the stop, minutes. */
+    dryForMinutes: 90,
+    landscapeBonus: 8,
+    clearingBonus: 5,
+    streetBonus: 6,
+  },
+
+  // -------------------------------------------------------------------------
   // Aurora (aurora.ts): Kp from which it can be photographed / seen at ~47° N
   aurora: {
     kpPhoto: 6,

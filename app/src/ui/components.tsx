@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { KP_ATTRIBUTION } from '../data/aurora';
 import { ATTRIBUTION, ATTRIBUTION_LICENSE } from '../data/openMeteo';
 import { t } from '../i18n';
 import type { Rating } from './format';
@@ -98,7 +99,7 @@ export function Attribution() {
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
         {ATTRIBUTION_LICENSE}
       </a>
-      ) · Maps © swisstopo · {t('app.routing')} · {t('spots.osmAttribution')} · {t('app.sketchData')}
+      ) · Maps © swisstopo · {t('app.routing')} · {t('spots.osmAttribution')} · {KP_ATTRIBUTION} · {t('app.sketchData')}
     </footer>
   );
 }

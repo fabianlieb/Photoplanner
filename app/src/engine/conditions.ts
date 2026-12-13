@@ -4,6 +4,7 @@ import { meteorShowerNear, moonAltitude, moonFractionAt } from './astro';
 import { fogSea } from './fogSea';
 import { auroraNight, type KpEntry } from './aurora';
 import { coreWindow } from './milkyWay';
+import { rainbowChances, rainStop, type WeatherStep } from './rainbow';
 import { THRESHOLDS } from './thresholds';
 import type {
   ConditionFacts,
@@ -39,6 +40,21 @@ export interface TimedHour extends HourWeather {
 }
 
 /** Hours of `date` (and the next day, for windows past midnight) overlapping the window [start, end). */
+const DIRS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const;
+/** Text key of the compass direction of a bearing. */
+export const compassKey = (deg: number) => `@compass.${DIRS[Math.round((((deg % 360) + 360) % 360) / 45) % 8]}`;
+
+/** Hourly forecast as steps for the rainbow / rain-stop check, from a while before the window. */
+function stepsAround(weather: SpotWeather, date: IsoDate, w: TimeWindow): WeatherStep[] {
+  return hoursOver(weather.point, date, { start: w.start - THRESHOLDS.rainbow.lookBackMinutes, end: w.end }).map((h) => ({
+    start: h.at,
+    length: 60,
+    precipitation: h.precipitation,
+    cloudCover: h.cloudCover,
+    ...(h.sunshineMinutes !== undefined ? { sunshine: h.sunshineMinutes / 60 } : {}),
+  }));
+}
+
 export function hoursOver(days: Record<IsoDate, PointDayWeather>, date: IsoDate, w: TimeWindow): TimedHour[] {
   const out: TimedHour[] = [];
   const add = (d: IsoDate, offset: number) => {
@@ -140,6 +156,20 @@ function landscape({ window, date, dw, spot, weather }: ConditionInput): Conditi
   }
   if (window === 'sunrise') reasons.push({ key: 'r.sunriseAt', params: { time: formatTime(dw.astro.sunrise) } });
   if (window === 'sunset') reasons.push({ key: 'r.sunsetAt', params: { time: formatTime(dw.astro.sunset) } });
+
+  // Rainbow (rain and low sun together) or a clearing after rain: dramatic light.
+  if (window !== 'night') {
+    const steps = stepsAround(weather, date, w);
+    const bow = rainbowChances(steps, date, spot.point, w)[0];
+    const stop = bow ? undefined : rainStop(steps, w);
+    if (bow) {
+      score += THRESHOLDS.rainbow.landscapeBonus;
+      reasons.unshift({ key: 'r.rainbow', params: { from: formatTime(bow.start), to: formatTime(bow.end), dir: compassKey(bow.direction), sun: bow.sunAlt } });
+    } else if (stop?.sunAfter) {
+      score += THRESHOLDS.rainbow.clearingBonus;
+      reasons.unshift({ key: 'r.clearing', params: { time: formatTime(stop.at) } });
+    }
+  }
 
   return {
     score: Math.round(clamp(score, 0, 100)),
@@ -263,7 +293,12 @@ function street({ window, date, dw, spot, weather }: ConditionInput): ConditionR
   const reasons: Text[] = [];
   const vis = hours.map((h) => h.visibility).filter((v): v is number => v !== undefined);
   const foggy = mean(hours.map((h) => h.cloudLow)) >= c.fogLowCloud && (vis.length === 0 || mean(vis) < 2000);
-  if (precip >= 0.1 && precip <= c.lightRainMax) reasons.push({ key: 'r.wetStreets' });
+  // Rain that stops in (or shortly before) the window: wet streets without the rain.
+  const stop = rainStop(stepsAround(weather, date, dw.windows[window]), dw.windows[window]);
+  if (stop) {
+    score += THRESHOLDS.rainbow.streetBonus;
+    reasons.push({ key: 'r.rainStops', params: { time: formatTime(stop.at) } });
+  } else if (precip >= 0.1 && precip <= c.lightRainMax) reasons.push({ key: 'r.wetStreets' });
   if (foggy) {
     score += c.fogBonus;
     reasons.push({ key: 'r.cityFog' });

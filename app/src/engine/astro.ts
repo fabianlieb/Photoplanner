@@ -101,6 +101,12 @@ function computeUncached(date: IsoDate, point: GeoPoint): AstroDay {
   };
 }
 
+/** Sun altitude (degrees) and bearing (degrees from north) at `minutes` after midnight of `date`. */
+export function sunPosition(date: IsoDate, minutes: Minutes, point: LatLon): { alt: number; az: number } {
+  const p = getPosition(instantAt(date, minutes), point.lat, point.lon);
+  return { alt: p.altitude, az: toBearing(p.azimuth) };
+}
+
 /** Moon altitude in degrees at `minutes` after midnight of `date` (may be > 1440). */
 export function moonAltitude(date: IsoDate, minutes: Minutes, point: LatLon): number {
   // suncalc v2: altitude in degrees.

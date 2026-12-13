@@ -9,6 +9,8 @@ import { getGear, getProfile, listSpots } from '../../data/repositories';
 import { staysHome } from '../../engine/gear';
 import type { DayWindows, Gear, Profile, Shoot, Spot, Suggestion } from '../../engine/types';
 import { coreWindow } from '../../engine/milkyWay';
+import { rainbowChances, rainStop, type RainbowChance, type RainStop } from '../../engine/rainbow';
+import { loadNowcast } from '../../data/nowcast';
 import { computeDayWindows } from '../../engine/windows';
 import { t, tx, useLanguage } from '../../i18n';
 import { Notice, PageHead, RatingBadge, Section, showToast } from '../components';
@@ -125,6 +127,7 @@ export function ShootView({ id }: { id: string }) {
             </div>
             {dw && <LightSection shoot={sh} dw={dw} />}
             {dw && spot && sh.genre === 'astro' && <MilkyWaySection shoot={sh} dw={dw} spot={spot} />}
+            {dw && spot && (sh.genre === 'landscape' || sh.genre === 'street') && sh.window !== 'night' && <RainMoments shoot={sh} dw={dw} spot={spot} />}
             <KitSection shoot={sh} gear={d.gear} packed={packed} onToggle={togglePacked} />
             {sh.settings.length > 0 && (
               <Section title={t('shoot.settings')}>
@@ -310,6 +313,41 @@ function MilkyWaySection({ shoot, dw, spot }: { shoot: Shoot; dw: DayWindows; sp
       ) : (
         <span className="small muted">{t('mw.notUp')}</span>
       )}
+    </Section>
+  );
+}
+
+/** Rainbow and rain stop from the 15-minute forecast (about 48 h ahead); the hourly reasons cover later days. */
+function RainMoments({ shoot, dw, spot }: { shoot: Shoot; dw: DayWindows; spot: Spot }) {
+  const [r, setR] = useState<{ bow?: RainbowChance; stop?: RainStop; covered: boolean }>();
+  const w = dw.windows[shoot.window];
+  useEffect(() => {
+    let live = true;
+    loadNowcast(spot.point)
+      .then((data) => {
+        const steps = data[shoot.date] ?? [];
+        const covered = steps.some((s) => s.start <= w.start) && steps.some((s) => s.start + s.length >= w.end);
+        const bow = covered ? rainbowChances(steps, shoot.date, spot.point, w)[0] : undefined;
+        const stop = covered ? rainStop(steps, w) : undefined;
+        if (live) setR({ covered, ...(bow ? { bow } : {}), ...(stop ? { stop } : {}) });
+      })
+      .catch(() => live && setR({ covered: false }));
+    return () => {
+      live = false;
+    };
+  }, [shoot.date, w.start, w.end, spot.point.lat, spot.point.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hourlyHint = shoot.conditions.reasons.some((x) => ['r.rainbow', 'r.clearing', 'r.rainStops'].includes(x.key));
+  if (!r || (!r.bow && !r.stop && !(hourlyHint && r.covered))) return null;
+  return (
+    <Section title={t('rain.title')} aside={t('rain.source')}>
+      {r.bow && (
+        <div className="compass-row">
+          <Compass az={r.bow.direction} label={`${r.bow.direction}°`} />
+          <span className="small">{t('rain.bow', { from: fmtTime(r.bow.start), to: fmtTime(r.bow.end), sun: r.bow.sunAlt, deg: r.bow.direction, dir: compassDir(r.bow.direction) })}</span>
+        </div>
+      )}
+      {r.stop && <span className="small">{t(r.stop.sunAfter ? 'rain.stopSun' : 'rain.stop', { time: fmtTime(r.stop.at) })}</span>}
+      {!r.bow && !r.stop && <span className="small muted">{t('rain.gone')}</span>}
     </Section>
   );
 }

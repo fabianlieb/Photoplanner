@@ -165,6 +165,9 @@ export const en = {
   'r.dryCalm': 'Dry and calm.',
   'r.wildlifeMist': 'Morning mist: atmosphere around the animals.',
   'r.wildlifeSoftLight': 'Overcast and dry: soft light, no harsh shadows.',
+  'r.rainbow': 'Rainbow likely {from}–{to}: sun {sun}° behind you, look {dir}.',
+  'r.clearing': 'Rain stops around {time}, then sun: dramatic clearing.',
+  'r.rainStops': 'Rain stops around {time}: wet streets and reflections.',
   'r.wetStreets': 'Wet streets: reflections.',
   'r.cityFog': 'Fog in town: moody light.',
   'r.cityLights': 'City lights at blue hour.',
@@ -243,6 +246,14 @@ export const en = {
   'aurora.photo': 'Aurora possible on {day} night (Kp {kp})',
   'aurora.visible': 'Aurora likely on {day} night (Kp {kp})',
   'aurora.how': 'Low in the north: find a dark spot with a free northern horizon, wide lens, 5–15 s. The astro suggestions check the clouds.',
+
+  // Rain stop and rainbow (15-minute forecast)
+  'rain.title': 'Rain and rainbow',
+  'rain.source': '15-minute forecast',
+  'rain.bow': 'Rainbow likely {from}–{to}: sun {sun}° high behind you, look {dir} ({deg}°).',
+  'rain.stop': 'Rain stops at {time}.',
+  'rain.stopSun': 'Rain stops at {time}, then sun.',
+  'rain.gone': 'The 15-minute forecast no longer shows a rainbow or a rain stop in this window.',
 
   // Milky Way
   'mw.title': 'Milky Way',
