@@ -13,6 +13,7 @@ import { Choice, PageHead } from '../components';
 import { genreName, spotName } from '../format';
 import { parseCoordinatesOrLink } from '../geo';
 import { navigate } from '../router';
+import { OsmViewpoints } from './OsmViewpoints';
 
 export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
   useLanguage();
@@ -135,6 +136,7 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
         })}
       </div>
       <span className="tiny muted">{t('spots.footer')}</span>
+      {tab === 'discover' && start.sp && (filter === 'all' || filter === 'landscape' || filter === 'astro') && <OsmViewpoints spots={spots} start={start.sp} mode={start.mode} darkOnly={filter === 'astro'} />}
     </>
   );
 }

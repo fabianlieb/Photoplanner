@@ -101,7 +101,7 @@ export function SpotEditor({ id }: { id: string }) {
           {(spot.highlights ?? []).map((h) => t(`highlight.${h}`)).join(' · ')}
           {spot.walkMinutes > 0 ? ` · ${t('shoot.walk', { min: spot.walkMinutes })}` : ''}
           {spot.lift ? ` · ${t('spot.lift', { first: fmtTime(spot.lift.first), last: fmtTime(spot.lift.last) })}` : ''}
-          {spot.bortle ? ` · Bortle ${spot.bortle}` : ''}
+          {spot.bortle ? ` · ${t('spot.darkness', { b: spot.bortle })}` : ''}
         </span>
         {spotNote(spot) && <Notice>{spotNote(spot)}</Notice>}
         {actions}
@@ -126,6 +126,7 @@ export function SpotEditor({ id }: { id: string }) {
       <Field label={t('spot.coords')} htmlFor="s-coords" hint={t('spot.coordsHint')}>
         <input id="s-coords" className="input" value={coords} aria-invalid={error && !parseCoordinatesOrLink(coords) ? 'true' : undefined} onChange={(e) => setCoords(e.target.value)} />
       </Field>
+      {spot.bortle !== undefined && <span className="small muted">{t('spot.darkness', { b: spot.bortle })}</span>}
       <div className="grid-2">
         <Field label={t('spot.elevation')} htmlFor="s-ele">
           <input id="s-ele" className="input" inputMode="numeric" value={spot.point.elevation} onChange={(e) => setSpot({ ...spot, point: { ...spot.point, elevation: Number(e.target.value) || 0 } })} />

@@ -1,13 +1,13 @@
 // Catalogue of camera bodies and lenses to pick from in the Gear tab (brand → sensor size → model).
-// Compiled from the makers' published specifications, status mid-2026: Fujifilm from the X-T1 (2014) on,
-// Nikon, Canon, Sony and OM System / Olympus from 2014 on, plus popular third-party lenses.
+// Compiled from the makers' published specifications, status end of 2026: Fujifilm from the X-T1 (2014) on,
+// Nikon, Canon, Sony, OM System / Olympus, Panasonic, Leica and Sigma from 2014 on, plus popular third-party lenses.
 // Anything missing can still be entered by hand. Focal lengths are real (not equivalent); the aperture is
 // the widest one (at the short end for zooms). `macro` only for true 1:1 (or more) macro lenses.
 
 import type { SensorFormat } from '../engine/types';
 
-export type BodyBrand = 'fujifilm' | 'nikon' | 'canon' | 'sony' | 'om';
-export type LensBrand = BodyBrand | 'sigma' | 'tamron' | 'viltrox' | 'samyang' | 'laowa';
+export type BodyBrand = 'fujifilm' | 'nikon' | 'canon' | 'sony' | 'om' | 'panasonic' | 'leica' | 'sigma';
+export type LensBrand = BodyBrand | 'tamron' | 'viltrox' | 'samyang' | 'laowa';
 
 export const BRAND_LABEL: Record<LensBrand, string> = {
   fujifilm: 'Fujifilm',
@@ -15,6 +15,8 @@ export const BRAND_LABEL: Record<LensBrand, string> = {
   canon: 'Canon',
   sony: 'Sony',
   om: 'OM System / Olympus',
+  panasonic: 'Panasonic',
+  leica: 'Leica',
   sigma: 'Sigma',
   tamron: 'Tamron',
   viltrox: 'Viltrox',
@@ -22,8 +24,8 @@ export const BRAND_LABEL: Record<LensBrand, string> = {
   laowa: 'Laowa',
 };
 
-export const BODY_BRANDS: BodyBrand[] = ['fujifilm', 'nikon', 'canon', 'sony', 'om'];
-export const LENS_BRANDS: LensBrand[] = ['fujifilm', 'nikon', 'canon', 'sony', 'om', 'sigma', 'tamron', 'viltrox', 'samyang', 'laowa'];
+export const BODY_BRANDS: BodyBrand[] = ['fujifilm', 'nikon', 'canon', 'sony', 'om', 'panasonic', 'leica', 'sigma'];
+export const LENS_BRANDS: LensBrand[] = ['fujifilm', 'nikon', 'canon', 'sony', 'om', 'panasonic', 'leica', 'sigma', 'tamron', 'viltrox', 'samyang', 'laowa'];
 
 export interface CatalogBody {
   id: string;
@@ -64,8 +66,9 @@ export const MOUNT = {
   canonEFM: 'Canon EF-M',
   sonyE: 'Sony E',
   mft: 'Micro Four Thirds',
+  lMount: 'L-Mount',
 } as const;
-const { fujiX, fujiG, nikonZ, nikonF, canonRF, canonEF, canonEFS, canonEFM, sonyE, mft } = MOUNT;
+const { fujiX, fujiG, nikonZ, nikonF, canonRF, canonEF, canonEFS, canonEFM, sonyE, mft, lMount } = MOUNT;
 
 const slug = (...parts: string[]) =>
   parts
@@ -125,6 +128,7 @@ export const CATALOG_BODIES: CatalogBody[] = [
   body('fujifilm', 'X-T50', 2024, 'aps_c', 40.2, fujiX),
   body('fujifilm', 'X-M5', 2024, 'aps_c', 26.1, fujiX),
   body('fujifilm', 'X-E5', 2025, 'aps_c', 40.2, fujiX),
+  body('fujifilm', 'X-T30 III', 2025, 'aps_c', 26.1, fujiX),
   // Fujifilm compacts
   body('fujifilm', 'X100T', 2014, 'aps_c', 16.3, '', fixed(23, 23, 2)),
   body('fujifilm', 'X70', 2016, 'aps_c', 16.3, '', fixed(18.5, 18.5, 2.8)),
@@ -186,6 +190,7 @@ export const CATALOG_BODIES: CatalogBody[] = [
   body('canon', 'EOS R8', 2023, 'full_frame', 24.2, canonRF),
   body('canon', 'EOS R1', 2024, 'full_frame', 24.2, canonRF),
   body('canon', 'EOS R5 Mark II', 2024, 'full_frame', 45, canonRF),
+  body('canon', 'EOS R6 Mark III', 2025, 'full_frame', 32.5, canonRF),
   // Canon RF APS-C
   body('canon', 'EOS R7', 2022, 'aps_c', 32.5, canonRF, CANON_CROP),
   body('canon', 'EOS R10', 2022, 'aps_c', 24.2, canonRF, CANON_CROP),
@@ -244,6 +249,7 @@ export const CATALOG_BODIES: CatalogBody[] = [
   body('sony', 'α7CR', 2023, 'full_frame', 61, sonyE),
   body('sony', 'α9 III', 2023, 'full_frame', 24.6, sonyE),
   body('sony', 'α1 II', 2024, 'full_frame', 50.1, sonyE),
+  body('sony', 'α7 V', 2025, 'full_frame', 33, sonyE),
   // Sony E APS-C
   body('sony', 'α5100', 2014, 'aps_c', 24.3, sonyE),
   body('sony', 'α6000', 2014, 'aps_c', 24.3, sonyE),
@@ -285,6 +291,51 @@ export const CATALOG_BODIES: CatalogBody[] = [
   body('om', 'OM System OM-5', 2022, 'mft', 20.4, mft),
   body('om', 'OM System OM-1 Mark II', 2024, 'mft', 20.4, mft),
   body('om', 'OM System OM-3', 2025, 'mft', 20.4, mft),
+  body('om', 'OM System OM-5 Mark II', 2025, 'mft', 20.4, mft),
+
+  // Panasonic Lumix S (L-Mount, full frame)
+  body('panasonic', 'Lumix S1', 2019, 'full_frame', 24.2, lMount),
+  body('panasonic', 'Lumix S1R', 2019, 'full_frame', 47.3, lMount),
+  body('panasonic', 'Lumix S1H', 2019, 'full_frame', 24.2, lMount),
+  body('panasonic', 'Lumix S5', 2020, 'full_frame', 24.2, lMount),
+  body('panasonic', 'Lumix S5 II', 2023, 'full_frame', 24.2, lMount),
+  body('panasonic', 'Lumix S5 IIX', 2023, 'full_frame', 24.2, lMount),
+  body('panasonic', 'Lumix S9', 2024, 'full_frame', 24.2, lMount),
+  body('panasonic', 'Lumix S1R II', 2025, 'full_frame', 44.3, lMount),
+  body('panasonic', 'Lumix S1 II', 2025, 'full_frame', 24.1, lMount),
+  body('panasonic', 'Lumix S1 IIE', 2025, 'full_frame', 24.1, lMount),
+  // Panasonic Lumix G / GH (Micro Four Thirds)
+  body('panasonic', 'Lumix G7', 2015, 'mft', 16, mft),
+  body('panasonic', 'Lumix GX8', 2015, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix GX80 / GX85', 2016, 'mft', 16, mft),
+  body('panasonic', 'Lumix G80 / G85', 2016, 'mft', 16, mft),
+  body('panasonic', 'Lumix GH5', 2017, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix G9', 2018, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix GX9', 2018, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix GH5S', 2018, 'mft', 10.2, mft),
+  body('panasonic', 'Lumix G90 / G95', 2019, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix G100', 2020, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix GH5 II', 2021, 'mft', 20.3, mft),
+  body('panasonic', 'Lumix GH6', 2022, 'mft', 25.2, mft),
+  body('panasonic', 'Lumix G9 II', 2023, 'mft', 25.2, mft),
+  body('panasonic', 'Lumix GH7', 2024, 'mft', 25.2, mft),
+  body('panasonic', 'Lumix G100D', 2024, 'mft', 20.3, mft),
+
+  // Leica (L-Mount; CL and TL2 are APS-C) and Q compacts
+  body('leica', 'CL', 2017, 'aps_c', 24.2, lMount),
+  body('leica', 'TL2', 2017, 'aps_c', 24.2, lMount),
+  body('leica', 'SL2', 2019, 'full_frame', 47.3, lMount),
+  body('leica', 'SL2-S', 2020, 'full_frame', 24.6, lMount),
+  body('leica', 'SL3', 2024, 'full_frame', 60.3, lMount),
+  body('leica', 'SL3-S', 2025, 'full_frame', 24.6, lMount),
+  body('leica', 'Q2', 2019, 'full_frame', 47.3, '', fixed(28, 28, 1.7)),
+  body('leica', 'Q3', 2023, 'full_frame', 60.3, '', fixed(28, 28, 1.7)),
+  body('leica', 'Q3 43', 2024, 'full_frame', 60.3, '', fixed(43, 43, 2)),
+
+  // Sigma (L-Mount)
+  body('sigma', 'fp', 2019, 'full_frame', 24.6, lMount),
+  body('sigma', 'fp L', 2021, 'full_frame', 61, lMount),
+  body('sigma', 'BF', 2025, 'full_frame', 24.6, lMount),
 ];
 
 // ---------------------------------------------------------------------------
@@ -319,6 +370,7 @@ export const CATALOG_LENSES: CatalogLens[] = [
   lens('fujifilm', 'XF 8-16mm F2.8 R LM WR', fujiX, 'aps_c', 8, 16, 2.8),
   lens('fujifilm', 'XF 10-24mm F4 R OIS WR', fujiX, 'aps_c', 10, 24, 4),
   lens('fujifilm', 'XC 15-45mm F3.5-5.6 OIS PZ', fujiX, 'aps_c', 15, 45, 3.5),
+  lens('fujifilm', 'XC 13-33mm F3.5-6.3 OIS', fujiX, 'aps_c', 13, 33, 3.5),
   lens('fujifilm', 'XC 16-50mm F3.5-5.6 OIS II', fujiX, 'aps_c', 16, 50, 3.5),
   lens('fujifilm', 'XF 16-50mm F2.8-4.8 R LM WR', fujiX, 'aps_c', 16, 50, 2.8),
   lens('fujifilm', 'XF 16-55mm F2.8 R LM WR', fujiX, 'aps_c', 16, 55, 2.8),
@@ -441,6 +493,7 @@ export const CATALOG_LENSES: CatalogLens[] = [
   lens('canon', 'RF 28-70mm F2 L USM', canonRF, 'full_frame', 28, 70, 2),
   lens('canon', 'RF 28-70mm F2.8 IS STM', canonRF, 'full_frame', 28, 70, 2.8),
   lens('canon', 'RF 35mm F1.8 Macro IS STM', canonRF, 'full_frame', 35, 35, 1.8),
+  lens('canon', 'RF 45mm F1.2 STM', canonRF, 'full_frame', 45, 45, 1.2),
   lens('canon', 'RF 50mm F1.8 STM', canonRF, 'full_frame', 50, 50, 1.8),
   lens('canon', 'RF 50mm F1.2 L USM', canonRF, 'full_frame', 50, 50, 1.2),
   lens('canon', 'RF 70-200mm F4 L IS USM', canonRF, 'full_frame', 70, 200, 4),
@@ -520,6 +573,7 @@ export const CATALOG_LENSES: CatalogLens[] = [
   lens('sony', 'FE 24-240mm F3.5-6.3 OSS', sonyE, 'full_frame', 24, 240, 3.5),
   lens('sony', 'FE 28-60mm F4-5.6', sonyE, 'full_frame', 28, 60, 4),
   lens('sony', 'FE 28-70mm F3.5-5.6 OSS', sonyE, 'full_frame', 28, 70, 3.5),
+  lens('sony', 'FE 28-70mm F3.5-5.6 OSS II', sonyE, 'full_frame', 28, 70, 3.5),
   lens('sony', 'FE 28-70mm F2 GM', sonyE, 'full_frame', 28, 70, 2),
   lens('sony', 'FE 35mm F1.8', sonyE, 'full_frame', 35, 35, 1.8),
   lens('sony', 'FE 35mm F1.4 GM', sonyE, 'full_frame', 35, 35, 1.4),
@@ -595,29 +649,86 @@ export const CATALOG_LENSES: CatalogLens[] = [
   lens('om', 'M.Zuiko 150-600mm F5-6.3 IS', mft, 'mft', 150, 600, 5),
   lens('om', 'M.Zuiko 300mm F4 IS PRO', mft, 'mft', 300, 300, 4),
 
+  // Panasonic Lumix S (L-Mount, full frame)
+  lens('panasonic', 'Lumix S 14-28mm F4-5.6 Macro', lMount, 'full_frame', 14, 28, 4),
+  lens('panasonic', 'Lumix S Pro 16-35mm F4', lMount, 'full_frame', 16, 35, 4),
+  lens('panasonic', 'Lumix S 18mm F1.8', lMount, 'full_frame', 18, 18, 1.8),
+  lens('panasonic', 'Lumix S 18-40mm F4.5-6.3', lMount, 'full_frame', 18, 40, 4.5),
+  lens('panasonic', 'Lumix S 20-60mm F3.5-5.6', lMount, 'full_frame', 20, 60, 3.5),
+  lens('panasonic', 'Lumix S 24mm F1.8', lMount, 'full_frame', 24, 24, 1.8),
+  lens('panasonic', 'Lumix S Pro 24-70mm F2.8', lMount, 'full_frame', 24, 70, 2.8),
+  lens('panasonic', 'Lumix S 24-105mm F4 Macro O.I.S.', lMount, 'full_frame', 24, 105, 4),
+  lens('panasonic', 'Lumix S 28-200mm F4-7.1 Macro O.I.S.', lMount, 'full_frame', 28, 200, 4),
+  lens('panasonic', 'Lumix S 35mm F1.8', lMount, 'full_frame', 35, 35, 1.8),
+  lens('panasonic', 'Lumix S 50mm F1.8', lMount, 'full_frame', 50, 50, 1.8),
+  lens('panasonic', 'Lumix S Pro 50mm F1.4', lMount, 'full_frame', 50, 50, 1.4),
+  lens('panasonic', 'Lumix S Pro 70-200mm F4 O.I.S.', lMount, 'full_frame', 70, 200, 4),
+  lens('panasonic', 'Lumix S Pro 70-200mm F2.8 O.I.S.', lMount, 'full_frame', 70, 200, 2.8),
+  lens('panasonic', 'Lumix S 70-300mm F4.5-5.6 Macro O.I.S.', lMount, 'full_frame', 70, 300, 4.5),
+  lens('panasonic', 'Lumix S 85mm F1.8', lMount, 'full_frame', 85, 85, 1.8),
+  lens('panasonic', 'Lumix S 100mm F2.8 Macro', lMount, 'full_frame', 100, 100, 2.8),
+  // Panasonic Lumix G and Leica DG (Micro Four Thirds; also fit OM System / Olympus bodies)
+  lens('panasonic', 'Lumix G Vario 7-14mm F4', mft, 'mft', 7, 14, 4),
+  lens('panasonic', 'Leica DG Vario-Elmarit 8-18mm F2.8-4', mft, 'mft', 8, 18, 2.8),
+  lens('panasonic', 'Leica DG Summilux 9mm F1.7', mft, 'mft', 9, 9, 1.7),
+  lens('panasonic', 'Leica DG Vario-Summilux 10-25mm F1.7', mft, 'mft', 10, 25, 1.7),
+  lens('panasonic', 'Leica DG Summilux 12mm F1.4', mft, 'mft', 12, 12, 1.4),
+  lens('panasonic', 'Lumix G Vario 12-32mm F3.5-5.6', mft, 'mft', 12, 32, 3.5),
+  lens('panasonic', 'Lumix G X Vario 12-35mm F2.8 II', mft, 'mft', 12, 35, 2.8),
+  lens('panasonic', 'Lumix G Vario 12-60mm F3.5-5.6', mft, 'mft', 12, 60, 3.5),
+  lens('panasonic', 'Leica DG Vario-Elmarit 12-60mm F2.8-4', mft, 'mft', 12, 60, 2.8),
+  lens('panasonic', 'Lumix G Vario 14-140mm F3.5-5.6 II', mft, 'mft', 14, 140, 3.5),
+  lens('panasonic', 'Leica DG Summilux 15mm F1.7', mft, 'mft', 15, 15, 1.7),
+  lens('panasonic', 'Lumix G 20mm F1.7 II', mft, 'mft', 20, 20, 1.7),
+  lens('panasonic', 'Lumix G 25mm F1.7', mft, 'mft', 25, 25, 1.7),
+  lens('panasonic', 'Leica DG Summilux 25mm F1.4 II', mft, 'mft', 25, 25, 1.4),
+  lens('panasonic', 'Leica DG Vario-Summilux 25-50mm F1.7', mft, 'mft', 25, 50, 1.7),
+  lens('panasonic', 'Lumix G Macro 30mm F2.8', mft, 'mft', 30, 30, 2.8, true),
+  lens('panasonic', 'Lumix G X Vario 35-100mm F2.8 II', mft, 'mft', 35, 100, 2.8),
+  lens('panasonic', 'Lumix G 42.5mm F1.7', mft, 'mft', 42.5, 42.5, 1.7),
+  lens('panasonic', 'Leica DG Nocticron 42.5mm F1.2', mft, 'mft', 42.5, 42.5, 1.2),
+  lens('panasonic', 'Leica DG Macro-Elmarit 45mm F2.8', mft, 'mft', 45, 45, 2.8, true),
+  lens('panasonic', 'Lumix G Vario 45-150mm F4-5.6', mft, 'mft', 45, 150, 4),
+  lens('panasonic', 'Leica DG Vario-Elmarit 50-200mm F2.8-4', mft, 'mft', 50, 200, 2.8),
+  lens('panasonic', 'Lumix G Vario 100-300mm F4-5.6 II', mft, 'mft', 100, 300, 4),
+  lens('panasonic', 'Leica DG Vario-Elmar 100-400mm F4-6.3 II', mft, 'mft', 100, 400, 4),
+  lens('panasonic', 'Leica DG Elmarit 200mm F2.8', mft, 'mft', 200, 200, 2.8),
+
+  // Leica SL (L-Mount, full frame)
+  lens('leica', 'Super-Vario-Elmar-SL 16-35 f/3.5-4.5', lMount, 'full_frame', 16, 35, 3.5),
+  lens('leica', 'Vario-Elmarit-SL 24-70 f/2.8 ASPH.', lMount, 'full_frame', 24, 70, 2.8),
+  lens('leica', 'Vario-Elmarit-SL 24-90 f/2.8-4 ASPH.', lMount, 'full_frame', 24, 90, 2.8),
+  lens('leica', 'APO-Summicron-SL 35 f/2 ASPH.', lMount, 'full_frame', 35, 35, 2),
+  lens('leica', 'Summilux-SL 50 f/1.4 ASPH.', lMount, 'full_frame', 50, 50, 1.4),
+  lens('leica', 'APO-Summicron-SL 50 f/2 ASPH.', lMount, 'full_frame', 50, 50, 2),
+  lens('leica', 'APO-Summicron-SL 75 f/2 ASPH.', lMount, 'full_frame', 75, 75, 2),
+  lens('leica', 'APO-Summicron-SL 90 f/2 ASPH.', lMount, 'full_frame', 90, 90, 2),
+  lens('leica', 'APO-Vario-Elmarit-SL 90-280 f/2.8-4', lMount, 'full_frame', 90, 280, 2.8),
+  lens('leica', 'Vario-Elmar-SL 100-400 f/5-6.3', lMount, 'full_frame', 100, 400, 5),
+
   // Sigma
-  ...multi('sigma', '14mm F1.4 DG DN | Art', [sonyE], 'full_frame', 14, 14, 1.4),
-  ...multi('sigma', '14-24mm F2.8 DG DN | Art', [sonyE], 'full_frame', 14, 24, 2.8),
-  ...multi('sigma', '16-28mm F2.8 DG DN | Contemporary', [sonyE], 'full_frame', 16, 28, 2.8),
-  ...multi('sigma', '20mm F1.4 DG DN | Art', [sonyE], 'full_frame', 20, 20, 1.4),
-  ...multi('sigma', '24-70mm F2.8 DG DN | Art', [sonyE], 'full_frame', 24, 70, 2.8),
-  ...multi('sigma', '24-70mm F2.8 DG DN II | Art', [sonyE], 'full_frame', 24, 70, 2.8),
-  ...multi('sigma', '28-70mm F2.8 DG DN | Contemporary', [sonyE], 'full_frame', 28, 70, 2.8),
-  ...multi('sigma', '35mm F1.4 DG DN | Art', [sonyE], 'full_frame', 35, 35, 1.4),
-  ...multi('sigma', '60-600mm F4.5-6.3 DG DN OS | Sports', [sonyE], 'full_frame', 60, 600, 4.5),
-  ...multi('sigma', '100-400mm F5-6.3 DG DN OS | Contemporary', [sonyE, fujiX], 'full_frame', 100, 400, 5),
-  ...multi('sigma', '105mm F2.8 DG DN Macro | Art', [sonyE], 'full_frame', 105, 105, 2.8, true),
-  ...multi('sigma', '150-600mm F5-6.3 DG DN OS | Sports', [sonyE], 'full_frame', 150, 600, 5),
+  ...multi('sigma', '14mm F1.4 DG DN | Art', [sonyE, lMount], 'full_frame', 14, 14, 1.4),
+  ...multi('sigma', '14-24mm F2.8 DG DN | Art', [sonyE, lMount], 'full_frame', 14, 24, 2.8),
+  ...multi('sigma', '16-28mm F2.8 DG DN | Contemporary', [sonyE, lMount], 'full_frame', 16, 28, 2.8),
+  ...multi('sigma', '20mm F1.4 DG DN | Art', [sonyE, lMount], 'full_frame', 20, 20, 1.4),
+  ...multi('sigma', '24-70mm F2.8 DG DN | Art', [sonyE, lMount], 'full_frame', 24, 70, 2.8),
+  ...multi('sigma', '24-70mm F2.8 DG DN II | Art', [sonyE, lMount], 'full_frame', 24, 70, 2.8),
+  ...multi('sigma', '28-70mm F2.8 DG DN | Contemporary', [sonyE, lMount], 'full_frame', 28, 70, 2.8),
+  ...multi('sigma', '35mm F1.4 DG DN | Art', [sonyE, lMount], 'full_frame', 35, 35, 1.4),
+  ...multi('sigma', '60-600mm F4.5-6.3 DG DN OS | Sports', [sonyE, lMount], 'full_frame', 60, 600, 4.5),
+  ...multi('sigma', '100-400mm F5-6.3 DG DN OS | Contemporary', [sonyE, fujiX, lMount], 'full_frame', 100, 400, 5),
+  ...multi('sigma', '105mm F2.8 DG DN Macro | Art', [sonyE, lMount], 'full_frame', 105, 105, 2.8, true),
+  ...multi('sigma', '150-600mm F5-6.3 DG DN OS | Sports', [sonyE, lMount], 'full_frame', 150, 600, 5),
   ...multi('sigma', '150-600mm F5-6.3 DG OS HSM | Contemporary', [nikonF, canonEF], 'full_frame', 150, 600, 5),
-  ...multi('sigma', '10-18mm F2.8 DC DN | Contemporary', [sonyE, fujiX, canonRF], 'aps_c', 10, 18, 2.8),
+  ...multi('sigma', '10-18mm F2.8 DC DN | Contemporary', [sonyE, fujiX, canonRF, lMount], 'aps_c', 10, 18, 2.8),
   ...multi('sigma', '12mm F1.4 DC | Contemporary', [sonyE, fujiX, canonRF], 'aps_c', 12, 12, 1.4),
-  ...multi('sigma', '16mm F1.4 DC DN | Contemporary', [sonyE, fujiX, mft, canonRF, nikonZ], 'aps_c', 16, 16, 1.4),
-  ...multi('sigma', '17-40mm F1.8 DC | Art', [sonyE, fujiX, canonRF], 'aps_c', 17, 40, 1.8),
+  ...multi('sigma', '16mm F1.4 DC DN | Contemporary', [sonyE, fujiX, mft, canonRF, nikonZ, lMount], 'aps_c', 16, 16, 1.4),
+  ...multi('sigma', '17-40mm F1.8 DC | Art', [sonyE, fujiX, canonRF, lMount], 'aps_c', 17, 40, 1.8),
   ...multi('sigma', '18-35mm F1.8 DC HSM | Art', [nikonF, canonEFS], 'aps_c', 18, 35, 1.8),
-  ...multi('sigma', '18-50mm F2.8 DC DN | Contemporary', [sonyE, fujiX, canonRF], 'aps_c', 18, 50, 2.8),
-  ...multi('sigma', '23mm F1.4 DC DN | Contemporary', [sonyE, fujiX, canonRF], 'aps_c', 23, 23, 1.4),
-  ...multi('sigma', '30mm F1.4 DC DN | Contemporary', [sonyE, fujiX, mft, canonRF, nikonZ], 'aps_c', 30, 30, 1.4),
-  ...multi('sigma', '56mm F1.4 DC DN | Contemporary', [sonyE, fujiX, mft, canonRF, nikonZ], 'aps_c', 56, 56, 1.4),
+  ...multi('sigma', '18-50mm F2.8 DC DN | Contemporary', [sonyE, fujiX, canonRF, lMount], 'aps_c', 18, 50, 2.8),
+  ...multi('sigma', '23mm F1.4 DC DN | Contemporary', [sonyE, fujiX, canonRF, lMount], 'aps_c', 23, 23, 1.4),
+  ...multi('sigma', '30mm F1.4 DC DN | Contemporary', [sonyE, fujiX, mft, canonRF, nikonZ, lMount], 'aps_c', 30, 30, 1.4),
+  ...multi('sigma', '56mm F1.4 DC DN | Contemporary', [sonyE, fujiX, mft, canonRF, nikonZ, lMount], 'aps_c', 56, 56, 1.4),
 
   // Tamron
   ...multi('tamron', '17-28mm F/2.8 Di III RXD', [sonyE], 'full_frame', 17, 28, 2.8),

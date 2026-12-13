@@ -2,6 +2,7 @@
 
 import type { Gear, Profile, Spot, WeekendInput } from '../engine/types';
 import type { PhotoDB } from './db';
+import { withDarkness } from './darkness';
 import { SEED_SPOTS, SEED_VERSION } from './seed';
 
 export const DEFAULT_PROFILE: Profile = {
@@ -92,12 +93,16 @@ export async function ensureSeed(db: PhotoDB): Promise<void> {
   });
 }
 
+/** All spots, with the night-sky darkness estimated where not set. */
 export async function listSpots(db: PhotoDB): Promise<Spot[]> {
   await ensureSeed(db);
-  return (await db.spots.toArray()).sort((a, b) => a.name.localeCompare(b.name));
+  return (await db.spots.toArray()).map(withDarkness).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export const getSpot = (db: PhotoDB, id: string) => db.spots.get(id);
+export const getSpot = async (db: PhotoDB, id: string) => {
+  const s = await db.spots.get(id);
+  return s ? withDarkness(s) : undefined;
+};
 export const saveSpot = (db: PhotoDB, s: Spot) => db.spots.put(s);
 export const deleteSpot = (db: PhotoDB, id: string) => db.spots.delete(id);
 

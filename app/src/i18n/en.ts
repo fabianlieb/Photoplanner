@@ -327,7 +327,7 @@ export const en = {
   'pick.noneFit': 'No lens of this brand fits your cameras. Untick «Only lenses that fit my cameras» to see all.',
   'pick.chooseBrand': 'Choose a brand to see the models.',
   'pick.manual': 'Not in the list? Enter it by hand',
-  'pick.catalogNote': 'Catalogue status mid-2026: Fujifilm from the X-T1 on, Nikon, Canon, Sony and OM System / Olympus from 2014 on, plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses.',
+  'pick.catalogNote': 'Catalogue status end of 2026: Fujifilm from the X-T1 on, Nikon, Canon, Sony, OM System / Olympus, Panasonic, Leica and Sigma from 2014 on, plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses.',
 
   // Spots
   'spots.overline': 'Your list + start list',
@@ -349,6 +349,12 @@ export const en = {
   'spots.travelExact': '{min} min',
   'spots.emptyMine': 'No own spots and no stars yet. Star spots under «Discover new» or add one above.',
   'spots.hidden': 'hidden',
+  'spots.osmTitle': 'Viewpoints near you',
+  'spots.osmCount': '{n} from OpenStreetMap',
+  'spots.osmHint': 'Not yet in your list. Add one to make it your spot – then check the walk and the light windows.',
+  'spots.osmMore': 'Show more',
+  'spots.osmAttribution': 'Viewpoints and towns: © OpenStreetMap contributors (ODbL)',
+  'spots.bortle': 'Bortle {b}',
   'spot.edit': 'Spot',
   'spot.name': 'Name',
   'spot.coords': 'Where you stand (lat, lon)',
@@ -367,7 +373,9 @@ export const en = {
   'spot.ownSpot': 'Own spot',
   'spot.openMap': 'Open in swisstopo',
   'spot.minFocal': 'needs {eq} mm',
+  'spot.osmNote': 'Viewpoint from OpenStreetMap – check access, parking and the walking time.',
   'spot.lift': 'cable car {first}–{last}',
+  'spot.darkness': 'night sky Bortle {b} (estimated from nearby towns)',
 
   // Map
   'map.title': 'Map',

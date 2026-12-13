@@ -45,6 +45,25 @@ Targets:
   mist; heat (≥ 24 °C) lowers the score.
 - **Street:** dry evenings are «good»; light rain, fog in town or a Christmas market make them «very good».
 
+## Night-sky darkness (`skyGlow.ts`)
+
+Bortle classes are estimated from **4,002 towns** with at least 1,500 inhabitants in and around Switzerland
+(OpenStreetMap, incl. Milan, Strasbourg, Freiburg) with Walker's law: glow ∝ population × distance^-2.5,
+softened within 5 km of a town. Walker's constant 0.01 describes the sky 45° above the horizon towards the city;
+at the zenith **0.003** matches published sky-quality (SQM) values:
+
+| Site | Model SQM / Bortle | Published |
+|---|---|---|
+| Zürich HB | 18.24 / 8 | ~17.5–18 (8–9) |
+| Uetliberg | 18.79 / 7 | ~19 (6–7) |
+| Ibergeregg | 20.77 / 4 | ~20.8–21.2 (4) |
+| Gurnigel (Naturpark Gantrisch) | 20.94 / 4 | ~21.0–21.3 (4) |
+| Grimsel pass | 21.53 / 4 | ~21.6–21.8 (3) |
+| Val Müstair | 21.67 / 4 | ~21.8 (2–3) |
+
+At the darkest sites the model is about 0.1–0.3 mag too bright (Bortle 4 instead of 3) – on the cautious side.
+It ignores terrain shielding and the altitude of the site.
+
 ## Next
 
 After a few real weekends, compare the Sunday feedback («light compared to the forecast») with these

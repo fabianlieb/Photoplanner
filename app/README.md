@@ -76,13 +76,20 @@ Score = 0.7 × conditions + 0.3 × fit. All limits are in [`src/engine/threshold
 
 ### Gear (`src/engine/gear.ts`, catalogue `src/data/gearCatalog.ts`)
 
-**Add a camera / lens** opens the catalogue: choose the **brand**, then the **sensor size**, then the model (with search). Cameras: Fujifilm from the X-T1 on (X, X100 compacts, GFX), Nikon (Z, F DSLRs), Canon (RF, EF, EF-S, EF-M, PowerShot), Sony (E full frame and APS-C, RX compacts) and OM System / Olympus, from 2014 on. Lenses: the makers' own plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses, one entry per mount; «Only lenses that fit my cameras» hides the rest. Models missing from the catalogue (status mid-2026) can be entered by hand.
+**Add a camera / lens** opens the catalogue: choose the **brand**, then the **sensor size**, then the model (with search). Cameras: Fujifilm from the X-T1 on (X, X100 compacts, GFX), Nikon (Z, F DSLRs), Canon (RF, EF, EF-S, EF-M, PowerShot), Sony (E full frame and APS-C, RX compacts), OM System / Olympus, Panasonic (Lumix S on L-Mount, Lumix G/GH on MFT), Leica (SL, CL/TL, Q) and Sigma (fp, BF), from 2014 on (status end of 2026). Lenses: the makers' own plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses, one entry per mount; «Only lenses that fit my cameras» hides the rest. Models missing from the catalogue (status mid-2026) can be entered by hand.
 
 Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 crop factor); lenses have mount, focal range, widest aperture. Lenses fit bodies with the same mount (Canon APS-C DSLRs also take EF lenses). The engine:
 
 - rates each genre **ready / limited / not suggested** (e.g. astro needs a tripod and a lens ≤ 24 mm equivalent at f/2.8 or faster for «ready»; wildlife 400 mm equivalent for «ready», 200 mm «limited»),
 - picks the **kit** for each shoot (which body and lenses, tripod, ND filter at water, headlamp for walks in the dark, microspikes in winter) and lists what stays home,
 - computes **starting settings**, e.g. the longest sharp star exposure with the NPF rule: t = (35 × N + 30 × pixel pitch µm) / focal length.
+
+### Discover new spots and night-sky darkness
+
+- **Viewpoints near you** (Spots → Discover new): 1,070 named viewpoints in Switzerland from OpenStreetMap that are not yet in your list, nearest first, with height, travel time and Bortle class (Astro filter: only Bortle ≤ 4). «Add» makes one your spot (landscape at sunrise and sunset, astro too under a dark sky) – then check the walk and the light windows.
+- **Night-sky darkness** for every spot is estimated from towns (Walker's law, see [CALIBRATION.md](CALIBRATION.md)).
+- Data: `node scripts/build-osm.mjs` (Overpass API; the monthly CI run refreshes it, on failure the committed snapshot stays; `--viewpoints-from <file>` uses a saved answer when the servers are busy). © OpenStreetMap contributors (ODbL).
+- `node scripts/verify-spots.mjs` compares the start list with swisstopo place names and heights.
 
 ### Spots
 
@@ -124,5 +131,4 @@ app/
 - **Evening check, Sunday feedback, logbook, spot radar** are not built yet (next release, as in the Weekendplanner).
 - **Travel times:** real times from OSRM (car, × 1.1 + 10 min for traffic and parking) and the Swiss timetable (transport.opendata.ch: walk to the stop, fastest Saturday connection, walk on); cached on the device, estimate from the air distance when offline. Only the start point rounded to ~1 km is sent.
 - **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback.
-- **Night-sky darkness** (Bortle) is a fixed value per start-list spot.
-- **Discover new** only shows start-list spots you have not shot yet; open sources (OSM viewpoints, Wikimedia Commons, GBIF) are planned.
+- **Discover new** uses OpenStreetMap viewpoints; Wikimedia Commons photo hotspots and GBIF wildlife sightings are not used yet.

@@ -327,7 +327,7 @@ export const de: Record<TextKey, string> = {
   'pick.noneFit': 'Kein Objektiv dieser Marke passt an deine Kameras. Häkchen bei «Nur Objektive, die an meine Kameras passen» entfernen, um alle zu sehen.',
   'pick.chooseBrand': 'Wähle eine Marke, um die Modelle zu sehen.',
   'pick.manual': 'Nicht in der Liste? Von Hand eintragen',
-  'pick.catalogNote': 'Katalog Stand Mitte 2026: Fujifilm ab X-T1, Nikon, Canon, Sony und OM System / Olympus ab 2014, dazu beliebte Objektive von Sigma, Tamron, Viltrox, Samyang und Laowa.',
+  'pick.catalogNote': 'Katalog Stand Ende 2026: Fujifilm ab X-T1, Nikon, Canon, Sony, OM System / Olympus, Panasonic, Leica und Sigma ab 2014, dazu beliebte Objektive von Sigma, Tamron, Viltrox, Samyang und Laowa.',
 
   // Spots
   'spots.overline': 'Deine Liste + Startliste',
@@ -349,6 +349,12 @@ export const de: Record<TextKey, string> = {
   'spots.travelExact': '{min} min',
   'spots.emptyMine': 'Noch keine eigenen Spots und keine Sterne. Markiere Spots unter «Neues entdecken» oder füge oben einen hinzu.',
   'spots.hidden': 'ausgeblendet',
+  'spots.osmTitle': 'Aussichtspunkte in deiner Nähe',
+  'spots.osmCount': '{n} aus OpenStreetMap',
+  'spots.osmHint': 'Noch nicht in deiner Liste. Füge einen hinzu, dann ist er dein Spot – Fussweg und Lichtfenster danach prüfen.',
+  'spots.osmMore': 'Mehr anzeigen',
+  'spots.osmAttribution': 'Aussichtspunkte und Orte: © OpenStreetMap-Mitwirkende (ODbL)',
+  'spots.bortle': 'Bortle {b}',
   'spot.edit': 'Spot',
   'spot.name': 'Name',
   'spot.coords': 'Standort (Breite, Länge)',
@@ -367,7 +373,9 @@ export const de: Record<TextKey, string> = {
   'spot.ownSpot': 'Eigener Spot',
   'spot.openMap': 'In swisstopo öffnen',
   'spot.minFocal': 'braucht {eq} mm',
+  'spot.osmNote': 'Aussichtspunkt aus OpenStreetMap – Zugang, Parkplatz und Fussweg prüfen.',
   'spot.lift': 'Bergbahn {first}–{last}',
+  'spot.darkness': 'Nachthimmel Bortle {b} (geschätzt aus umliegenden Orten)',
 
   // Map
   'map.title': 'Karte',

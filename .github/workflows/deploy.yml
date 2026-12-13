@@ -4,6 +4,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Monthly: refresh OpenStreetMap viewpoints and towns (night-sky darkness) and redeploy.
+    - cron: '0 4 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +33,11 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm test
+      - name: Refresh OpenStreetMap data (viewpoints, towns)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # On failure (busy Overpass servers) the committed snapshot is used.
+        continue-on-error: true
+        run: node scripts/build-osm.mjs
       - name: Build
         run: npm run build
         env:

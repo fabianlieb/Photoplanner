@@ -2,10 +2,11 @@
 // Coordinates are approximate (rounded, from map reading) – check in swisstopo before going.
 // Cable car times are rough winter values; check the timetable. Update SEED_VERSION when changing this list:
 // stored copies are refreshed, the user's stars, «shot» counts, hidden flags and own travel times stay.
+// Night-sky darkness (Bortle) is not set here: it is estimated from towns (src/data/darkness.ts).
 
 import type { Spot } from '../engine/types';
 
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 const W = [11, 12, 1, 2, 3, 4]; // winter half
 const SUMMER = [6, 7, 8, 9, 10];
@@ -139,7 +140,6 @@ export const SEED_SPOTS: Spot[] = [
     genres: { landscape: { windows: ['sunrise', 'sunset'], months: [5, 6, 7, 8, 9, 10] }, astro: { windows: ['night'], months: [5, 6, 7, 8, 9, 10] } },
     primary: 'landscape',
     highlights: ['fog_sea', 'panorama', 'night_sky'],
-    bortle: 4,
     note: 'Road to the summit closed in winter.',
     noteDe: 'Strasse zum Gipfel im Winter gesperrt.',
   },
@@ -152,7 +152,6 @@ export const SEED_SPOTS: Spot[] = [
     genres: { landscape: { windows: ['sunrise', 'sunset'], months: SUMMER }, astro: { windows: ['night'], months: SUMMER } },
     primary: 'landscape',
     highlights: ['panorama', 'night_sky'],
-    bortle: 3,
     note: 'Pass road open roughly June to October.',
     noteDe: 'Passstrasse etwa Juni bis Oktober offen.',
   },
@@ -165,7 +164,6 @@ export const SEED_SPOTS: Spot[] = [
     genres: { landscape: { windows: ['sunrise', 'sunset'], months: SUMMER }, astro: { windows: ['night'], months: SUMMER } },
     primary: 'landscape',
     highlights: ['alpine_lake', 'night_sky'],
-    bortle: 2,
     calmWater: true,
     note: 'Pass road open roughly June to October.',
     noteDe: 'Passstrasse etwa Juni bis Oktober offen.',
@@ -181,7 +179,6 @@ export const SEED_SPOTS: Spot[] = [
     genres: { astro: { windows: ['night'] }, landscape: { windows: ['sunset'] } },
     primary: 'astro',
     highlights: ['night_sky', 'panorama'],
-    bortle: 4,
   },
   {
     id: 'gurnigel',
@@ -192,7 +189,6 @@ export const SEED_SPOTS: Spot[] = [
     genres: { astro: { windows: ['night'] }, landscape: { windows: ['sunset'] } },
     primary: 'astro',
     highlights: ['night_sky', 'panorama'],
-    bortle: 3,
   },
   {
     id: 'glaubenberg',
@@ -202,7 +198,6 @@ export const SEED_SPOTS: Spot[] = [
     walkMinutes: 5,
     genres: { astro: { windows: ['night'], months: [5, 6, 7, 8, 9, 10] } },
     highlights: ['night_sky'],
-    bortle: 3,
     note: 'Pass road: check winter closure.',
     noteDe: 'Passstrasse: Wintersperre prüfen.',
   },

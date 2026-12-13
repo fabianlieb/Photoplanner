@@ -175,6 +175,22 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Night-sky darkness from towns (Walker's law, see skyGlow.ts and CALIBRATION.md)
+  skyGlow: {
+    /**
+     * Glow factor: ratio to the natural sky = k × Σ population × (d² + s²)^-1.25 (d, s in km). Walker's 0.01 is
+     * for 45° above the horizon towards the city; at the zenith 0.003 matches published SQM values (CALIBRATION.md).
+     */
+    k: 0.003,
+    /** Softening close to a town, km (Walker's law only holds at a distance). */
+    softeningKm: 5,
+    /** Towns farther than this are ignored, km. */
+    maxKm: 200,
+    /** Natural sky brightness at the zenith, mag/arcsec². */
+    naturalSqm: 22.0,
+  },
+
+  // -------------------------------------------------------------------------
   // Scoring and selection
   scoring: {
     conditionWeight: 0.7,
