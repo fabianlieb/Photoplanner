@@ -175,6 +175,15 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Aurora (aurora.ts): Kp from which it can be photographed / seen at ~47° N
+  aurora: {
+    kpPhoto: 6,
+    kpVisible: 7,
+    /** Astro bonus on a clear night with aurora chance. */
+    bonus: 10,
+  },
+
+  // -------------------------------------------------------------------------
   // Milky Way core (milkyWay.ts)
   milkyWay: {
     /** Core counts as visible above this altitude, degrees (it culminates at only ~14° in Switzerland). */

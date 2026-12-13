@@ -154,6 +154,8 @@ export const de: Record<TextKey, string> = {
   'r.clearNight': 'Klare Nacht (Bewölkung {cloud} %).',
   'r.moonDownFrom': 'Mond weg ab {time}.',
   'r.moonDark': 'Kein Mond am Himmel.',
+  'r.auroraPhoto': 'Polarlicht möglich (Kp {kp}): tief im Norden, für die Kamera.',
+  'r.auroraVisible': 'Polarlicht wahrscheinlich (Kp {kp}): nach Norden schauen, eventuell sogar von Auge sichtbar.',
   'r.milkyWayCore': 'Milchstrassen-Zentrum sichtbar {from}–{to}, höchstens {alt}° hoch im Süden.',
   'r.moonBright': 'Heller Mond: weniger Sterne, dafür beleuchtete Landschaft.',
   'r.darkSite': 'Dunkler Ort (Bortle {bortle}).',
@@ -236,6 +238,11 @@ export const de: Record<TextKey, string> = {
   'cal.app': 'Plan in der App: {url}',
   'cal.eve': 'Vorabend-Check: {spot} – Prognose nochmals ansehen',
   'cal.depart': 'Abfahrt in {min} min: {spot}',
+
+  // Aurora
+  'aurora.photo': 'Polarlicht möglich in der {day}nacht (Kp {kp})',
+  'aurora.visible': 'Polarlicht wahrscheinlich in der {day}nacht (Kp {kp})',
+  'aurora.how': 'Tief im Norden: dunklen Ort mit freiem Nordhorizont suchen, Weitwinkel, 5–15 s. Die Astro-Vorschläge prüfen die Wolken.',
 
   // Milky Way
   'mw.title': 'Milchstrasse',

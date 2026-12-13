@@ -8,6 +8,7 @@ import { conditions } from './conditions';
 import { gearExclusion, kitFor } from './gear';
 import { approachMinutes, planTiming, scheduleItems, type ShootTiming } from './schedule';
 import { seasonFor } from './season';
+import type { KpEntry } from './aurora';
 import { THRESHOLDS } from './thresholds';
 import { earliestDeparture, estimateMinutes, travelDestination, travelFor } from './travel';
 import type {
@@ -43,6 +44,8 @@ export interface PlanContext {
   startPoint: StartPoint;
   /** Planning on the weekend itself: windows that have started are skipped. */
   now?: { date: IsoDate; minutes: Minutes };
+  /** Kp forecast for the aurora check. */
+  kp?: readonly KpEntry[];
 }
 
 /** A shoot that passed all filters, before selection. */
@@ -152,7 +155,7 @@ export function suggest(ctx: PlanContext): PlanResult {
             continue;
           }
           const w = weather[spot.id];
-          const cond = w ? conditions({ genre, window, date, dw, spot, weather: w }) : undefined;
+          const cond = w ? conditions({ genre, window, date, dw, spot, weather: w, ...(ctx.kp ? { kp: ctx.kp } : {}) }) : undefined;
           if (!cond) {
             drop('noWeather');
             continue;

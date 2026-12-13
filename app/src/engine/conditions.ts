@@ -2,6 +2,7 @@
 
 import { meteorShowerNear, moonAltitude, moonFractionAt } from './astro';
 import { fogSea } from './fogSea';
+import { auroraNight, type KpEntry } from './aurora';
 import { coreWindow } from './milkyWay';
 import { THRESHOLDS } from './thresholds';
 import type {
@@ -28,6 +29,8 @@ export interface ConditionInput {
   dw: DayWindows;
   spot: Spot;
   weather: SpotWeather;
+  /** Kp forecast (aurora), if loaded. */
+  kp?: readonly KpEntry[];
 }
 
 /** An hour with its position in minutes since midnight of the shoot's date (next day: +1440). */
@@ -148,7 +151,7 @@ function landscape({ window, date, dw, spot, weather }: ConditionInput): Conditi
 // ---------------------------------------------------------------------------
 // Astro: clear and dark, moon down, dry, calm; meteor showers
 
-function astro({ date, dw, spot, weather }: ConditionInput): ConditionResult | undefined {
+function astro({ date, dw, spot, weather, kp }: ConditionInput): ConditionResult | undefined {
   const c = THRESHOLDS.astro;
   const w = dw.windows.night;
   const dark = { start: Math.max(w.start, dw.astro.darkStart ?? w.start), end: Math.min(w.end, dw.astro.darkEnd ?? w.end) };
@@ -183,6 +186,12 @@ function astro({ date, dw, spot, weather }: ConditionInput): ConditionResult | u
   if (moon >= 90) reasons.push(moonDown !== undefined ? { key: 'r.moonDownFrom', params: { time: formatTime(moonDown) } } : { key: 'r.moonDark' });
   else if (moon < 50) reasons.push({ key: 'r.moonBright' });
   if (spot.bortle !== undefined && spot.bortle <= 4) reasons.push({ key: 'r.darkSite', params: { bortle: spot.bortle } });
+  // Aurora chance (Kp forecast) on a clear night: bonus and the first reason.
+  const aurora = kp ? auroraNight(kp, date, span) : undefined;
+  if (aurora && sub.cloud >= 60) {
+    score += THRESHOLDS.aurora.bonus;
+    reasons.unshift({ key: aurora.level === 'visible' ? 'r.auroraVisible' : 'r.auroraPhoto', params: { kp: Math.round(aurora.kp * 10) / 10 } });
+  }
   // Milky Way core up in the dark (April–September): bonus and the times as the first reason.
   const core = dark.end - dark.start >= 60 ? coreWindow(date, spot.point, dark) : undefined;
   if (core && core.end - core.start >= THRESHOLDS.milkyWay.bonusMinMinutes && sub.cloud >= 50) {

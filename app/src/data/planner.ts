@@ -8,6 +8,7 @@ import { upcomingWeekend, zurichHour, zurichMinutes, zurichToday } from '../engi
 import type { PhotoDB, WeekendPlan } from './db';
 import { getGear, getInput, getProfile, listSpots } from './repositories';
 import { attachRoutedTravel, type RoutingFetch } from './routing';
+import { loadKp } from './aurora';
 import { loadWeather } from './weatherService';
 
 /** A plan older than this is recomputed when the home screen opens, hours. */
@@ -73,7 +74,7 @@ export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boole
   });
   const spots = routed.filter((s) => travelFor(s, startPoint, input.travelMode).minutes <= limit);
 
-  const weather = await loadWeather(db, spots, { now, forceRefresh: opts.force === true });
+  const [weather, kp] = await Promise.all([loadWeather(db, spots, { now, forceRefresh: opts.force === true }), loadKp(db, now)]);
   const today = zurichToday(now);
   const result = suggest({
     input,
@@ -83,6 +84,7 @@ export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boole
     weather: weather.weather,
     days,
     startPoint,
+    kp,
     ...(today === days.sat || today === days.sun ? { now: { date: today, minutes: zurichMinutes(now, today) } } : {}),
   });
 

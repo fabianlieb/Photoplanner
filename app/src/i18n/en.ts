@@ -154,6 +154,8 @@ export const en = {
   'r.clearNight': 'Clear night (cloud {cloud} %).',
   'r.moonDownFrom': 'Moon down from {time}.',
   'r.moonDark': 'No moon in the sky.',
+  'r.auroraPhoto': 'Aurora possible (Kp {kp}): low in the north, for the camera.',
+  'r.auroraVisible': 'Aurora likely (Kp {kp}): face north, it may even be visible to the eye.',
   'r.milkyWayCore': 'Milky Way core up {from}–{to}, at most {alt}° high in the south.',
   'r.moonBright': 'Bright moon: fewer stars, but a lit landscape.',
   'r.darkSite': 'Dark site (Bortle {bortle}).',
@@ -236,6 +238,11 @@ export const en = {
   'cal.app': 'Plan in the app: {url}',
   'cal.eve': 'Evening check: {spot} – look at the forecast again',
   'cal.depart': 'Leave in {min} min: {spot}',
+
+  // Aurora
+  'aurora.photo': 'Aurora possible on {day} night (Kp {kp})',
+  'aurora.visible': 'Aurora likely on {day} night (Kp {kp})',
+  'aurora.how': 'Low in the north: find a dark spot with a free northern horizon, wide lens, 5–15 s. The astro suggestions check the clouds.',
 
   // Milky Way
   'mw.title': 'Milky Way',
