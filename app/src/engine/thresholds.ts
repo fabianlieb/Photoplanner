@@ -175,6 +175,19 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Milky Way core (milkyWay.ts)
+  milkyWay: {
+    /** Core counts as visible above this altitude, degrees (it culminates at only ~14° in Switzerland). */
+    minAltitude: 5,
+    /** At least this long in the dark hours, minutes. */
+    minMinutes: 30,
+    stepMinutes: 10,
+    /** Astro bonus when the core is up for at least an hour in the dark. */
+    bonus: 6,
+    bonusMinMinutes: 60,
+  },
+
+  // -------------------------------------------------------------------------
   // Night-sky darkness from towns (Walker's law, see skyGlow.ts and CALIBRATION.md)
   skyGlow: {
     /**

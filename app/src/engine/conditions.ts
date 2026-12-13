@@ -2,6 +2,7 @@
 
 import { meteorShowerNear, moonAltitude, moonFractionAt } from './astro';
 import { fogSea } from './fogSea';
+import { coreWindow } from './milkyWay';
 import { THRESHOLDS } from './thresholds';
 import type {
   ConditionFacts,
@@ -182,6 +183,12 @@ function astro({ date, dw, spot, weather }: ConditionInput): ConditionResult | u
   if (moon >= 90) reasons.push(moonDown !== undefined ? { key: 'r.moonDownFrom', params: { time: formatTime(moonDown) } } : { key: 'r.moonDark' });
   else if (moon < 50) reasons.push({ key: 'r.moonBright' });
   if (spot.bortle !== undefined && spot.bortle <= 4) reasons.push({ key: 'r.darkSite', params: { bortle: spot.bortle } });
+  // Milky Way core up in the dark (April–September): bonus and the times as the first reason.
+  const core = dark.end - dark.start >= 60 ? coreWindow(date, spot.point, dark) : undefined;
+  if (core && core.end - core.start >= THRESHOLDS.milkyWay.bonusMinMinutes && sub.cloud >= 50) {
+    score += THRESHOLDS.milkyWay.bonus;
+    reasons.unshift({ key: 'r.milkyWayCore', params: { from: formatTime(core.start), to: formatTime(core.end), alt: core.maxAlt } });
+  }
 
   return {
     score: Math.round(clamp(score, 0, 100)),

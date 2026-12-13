@@ -154,6 +154,7 @@ export const de: Record<TextKey, string> = {
   'r.clearNight': 'Klare Nacht (Bewölkung {cloud} %).',
   'r.moonDownFrom': 'Mond weg ab {time}.',
   'r.moonDark': 'Kein Mond am Himmel.',
+  'r.milkyWayCore': 'Milchstrassen-Zentrum sichtbar {from}–{to}, höchstens {alt}° hoch im Süden.',
   'r.moonBright': 'Heller Mond: weniger Sterne, dafür beleuchtete Landschaft.',
   'r.darkSite': 'Dunkler Ort (Bortle {bortle}).',
   'r.wildlifeSeason': 'Saison für {subject}.',
@@ -235,6 +236,12 @@ export const de: Record<TextKey, string> = {
   'cal.app': 'Plan in der App: {url}',
   'cal.eve': 'Vorabend-Check: {spot} – Prognose nochmals ansehen',
   'cal.depart': 'Abfahrt in {min} min: {spot}',
+
+  // Milky Way
+  'mw.title': 'Milchstrasse',
+  'mw.up': 'Galaktisches Zentrum über 5° von {from} bis {to}, am höchsten {alt}° um {at} ({deg}°, {dir}).',
+  'mw.path': 'Wandert von {from} nach {to} – freier Südhorizont ist wichtig.',
+  'mw.notUp': 'Das galaktische Zentrum steht jetzt in den dunklen Stunden nicht am Himmel (Saison etwa April bis September). Die schwächere Winter-Milchstrasse zieht durch Kassiopeia, Perseus und Orion.',
 
   // Shot list and reference photos
   'shots.title': 'Bildideen',

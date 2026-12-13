@@ -154,6 +154,7 @@ export const en = {
   'r.clearNight': 'Clear night (cloud {cloud} %).',
   'r.moonDownFrom': 'Moon down from {time}.',
   'r.moonDark': 'No moon in the sky.',
+  'r.milkyWayCore': 'Milky Way core up {from}–{to}, at most {alt}° high in the south.',
   'r.moonBright': 'Bright moon: fewer stars, but a lit landscape.',
   'r.darkSite': 'Dark site (Bortle {bortle}).',
   'r.wildlifeSeason': 'Season for {subject}.',
@@ -235,6 +236,12 @@ export const en = {
   'cal.app': 'Plan in the app: {url}',
   'cal.eve': 'Evening check: {spot} – look at the forecast again',
   'cal.depart': 'Leave in {min} min: {spot}',
+
+  // Milky Way
+  'mw.title': 'Milky Way',
+  'mw.up': 'Galactic core above 5° from {from} to {to}, highest {alt}° at {at} ({deg}°, {dir}).',
+  'mw.path': 'Moves from {from} to {to} – a free southern horizon matters.',
+  'mw.notUp': 'The galactic core is not up in the dark hours now (season about April to September). The fainter winter Milky Way runs through Cassiopeia, Perseus and Orion.',
 
   // Shot list and reference photos
   'shots.title': 'Shot list',

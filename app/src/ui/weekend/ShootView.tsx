@@ -8,6 +8,7 @@ import { choose, findSuggestion, getCurrentPlan, setPacked } from '../../data/pl
 import { getGear, getProfile, listSpots } from '../../data/repositories';
 import { staysHome } from '../../engine/gear';
 import type { DayWindows, Gear, Profile, Shoot, Spot, Suggestion } from '../../engine/types';
+import { coreWindow } from '../../engine/milkyWay';
 import { computeDayWindows } from '../../engine/windows';
 import { t, tx, useLanguage } from '../../i18n';
 import { Notice, PageHead, RatingBadge, Section, showToast } from '../components';
@@ -123,6 +124,7 @@ export function ShootView({ id }: { id: string }) {
               ))}
             </div>
             {dw && <LightSection shoot={sh} dw={dw} />}
+            {dw && spot && sh.genre === 'astro' && <MilkyWaySection shoot={sh} dw={dw} spot={spot} />}
             <KitSection shoot={sh} gear={d.gear} packed={packed} onToggle={togglePacked} />
             {sh.settings.length > 0 && (
               <Section title={t('shoot.settings')}>
@@ -269,6 +271,44 @@ function LightSection({ shoot, dw }: { shoot: Shoot; dw: DayWindows }) {
           </svg>
           <span className="small">{t('shoot.sunDirection', { deg: az, dir: compassDir(az), event: t(shoot.window === 'sunrise' ? 'light.sunrise' : 'light.sunset') })}</span>
         </div>
+      )}
+    </Section>
+  );
+}
+
+/** Small compass with a red line towards `az` (degrees from north). */
+function Compass({ az, label }: { az: number; label: string }) {
+  const x = 44 + 34 * Math.sin((az * Math.PI) / 180);
+  const y = 44 - 34 * Math.cos((az * Math.PI) / 180);
+  return (
+    <svg width="72" height="72" viewBox="0 0 88 88" role="img" aria-label={label}>
+      <circle cx="44" cy="44" r="38" fill="none" stroke="currentColor" />
+      <text x="44" y="16" fontSize="10" textAnchor="middle" fill="currentColor">
+        {t('compass.n')}
+      </text>
+      <line x1="44" y1="44" x2={x} y2={y} stroke="#d52b1e" strokeWidth="2" />
+      <circle cx={x} cy={y} r="4" fill="#d52b1e" />
+    </svg>
+  );
+}
+
+function MilkyWaySection({ shoot, dw, spot }: { shoot: Shoot; dw: DayWindows; spot: Spot }) {
+  const w = dw.windows.night;
+  const dark = { start: Math.max(w.start, dw.astro.darkStart ?? w.start), end: Math.min(w.end, dw.astro.darkEnd ?? w.end) };
+  const core = dark.end > dark.start ? coreWindow(shoot.date, spot.point, dark) : undefined;
+  return (
+    <Section title={t('mw.title')}>
+      {core ? (
+        <div className="compass-row">
+          <Compass az={core.maxAz} label={`${core.maxAz}°`} />
+          <span className="small">
+            {t('mw.up', { from: fmtTime(core.start), to: fmtTime(core.end), alt: core.maxAlt, at: fmtTime(core.maxAt), deg: core.maxAz, dir: compassDir(core.maxAz) })}
+            <br />
+            <span className="muted">{t('mw.path', { from: compassDir(core.azStart), to: compassDir(core.azEnd) })}</span>
+          </span>
+        </div>
+      ) : (
+        <span className="small muted">{t('mw.notUp')}</span>
       )}
     </Section>
   );
