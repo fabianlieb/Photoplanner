@@ -9,6 +9,7 @@ import type { PhotoDB, WeekendPlan } from './db';
 import { getGear, getInput, getProfile, listSpots } from './repositories';
 import { attachRoutedTravel, type RoutingFetch } from './routing';
 import { loadKp } from './aurora';
+import { fogOutlook, type FogOutlook } from '../engine/fogSea';
 import { loadWeather } from './weatherService';
 
 /** A plan older than this is recomputed when the home screen opens, hours. */
@@ -88,6 +89,12 @@ export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boole
     ...(today === days.sat || today === days.sun ? { now: { date: today, minutes: zurichMinutes(now, today) } } : {}),
   });
 
+  const fog = (['sat', 'sun'] as const)
+    .map((k) => days[k])
+    .filter((d): d is IsoDate => !!d)
+    .map((d) => fogOutlook(spots, weather.weather, d))
+    .filter((f): f is FogOutlook => !!f);
+
   const previous = await db.plans.get(weekend);
   const plan: WeekendPlan = {
     weekend,
@@ -103,6 +110,7 @@ export async function computePlan(db: PhotoDB, opts: { now?: Date; force?: boole
       fromStaleCache: weather.fromStaleCache,
       ...(weather.error ? { error: weather.error } : {}),
     },
+    ...(fog.length ? { fog } : {}),
   };
   await db.plans.put(plan);
   return plan;

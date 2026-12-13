@@ -130,17 +130,20 @@ function landscape({ window, date, dw, spot, weather }: ConditionInput): Conditi
   let score = weighted(base, c.weightsClear);
 
   let fogLikelihood: number | undefined;
+  let fogTop: number | undefined;
   const valleyDay = weather.valley?.[date];
   const pointDay = weather.point[date];
   if (spot.valley && valleyDay && pointDay && window !== 'night') {
     const fog = fogSea(valleyDay, pointDay, spot.valley, spot.point, w);
     fogLikelihood = fog.likelihood;
+    fogTop = fog.fogTop;
     score = Math.max(score, weighted({ ...base, fogSea: fog.likelihood }, c.weightsFogSea));
   }
   if (window === 'day') score *= c.dayFactor;
 
   const reasons: Text[] = [];
-  if (fogLikelihood !== undefined && fogLikelihood >= THRESHOLDS.fogSea.likelyAt) reasons.push({ key: 'r.fogSea' });
+  if (fogLikelihood !== undefined && fogLikelihood >= THRESHOLDS.fogSea.likelyAt)
+    reasons.push(fogTop !== undefined ? { key: 'r.fogSeaTop', params: { top: fogTop, ele: Math.round(spot.point.elevation) } } : { key: 'r.fogSea' });
   else if (colour >= cc.idealMin && colour <= cc.idealMax && base.lowCloud >= 60) reasons.push({ key: 'r.colourClouds' });
   else if (mean(hours.map((h) => h.cloudCover)) < 20) reasons.push({ key: 'r.clearSky' });
   else if (base.lowCloud < 40) reasons.push({ key: 'r.lowCloudAtSpot' });
@@ -173,7 +176,11 @@ function landscape({ window, date, dw, spot, weather }: ConditionInput): Conditi
 
   return {
     score: Math.round(clamp(score, 0, 100)),
-    facts: factsOf(hours, { ...(fogLikelihood !== undefined ? { fogSea: fogLikelihood } : {}), ...(newSnow > 0 ? { newSnow72h: Math.round(newSnow) } : {}) }),
+    facts: factsOf(hours, {
+      ...(fogLikelihood !== undefined ? { fogSea: fogLikelihood } : {}),
+      ...(fogTop !== undefined && fogLikelihood !== undefined && fogLikelihood >= 30 ? { fogTop } : {}),
+      ...(newSnow > 0 ? { newSnow72h: Math.round(newSnow) } : {}),
+    }),
     reasons: reasons.slice(0, 3),
   };
 }

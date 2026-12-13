@@ -175,6 +175,22 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Fog top from the pressure-level profile (fogTop.ts)
+  fogTop: {
+    /** A level is «in cloud» from this cloud cover (%) or relative humidity (%). */
+    cloudyCloud: 50,
+    cloudyRh: 95,
+    /** The top is placed where the humidity falls below this, %. */
+    topRh: 90,
+    /** The cloudy layer must start within this height above the valley floor, m. */
+    maxBaseAboveGround: 1000,
+    /** Round to, m. */
+    roundTo: 50,
+    /** Spot this far above (below) the top counts as fully above (inside), m. */
+    margin: 100,
+  },
+
+  // -------------------------------------------------------------------------
   // Rainbow and rain stop (rainbow.ts)
   rainbow: {
     /** Sun altitude band: above the horizon, below the 42° of the bow. */

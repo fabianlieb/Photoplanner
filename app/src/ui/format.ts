@@ -71,6 +71,7 @@ export function factChips(f: ConditionFacts, genre: Genre): string[] {
   const out: string[] = [];
   out.push(f.tempMin === f.tempMax ? t('fact.tempOne', { t: f.tempMin }) : t('fact.temp', { min: f.tempMin, max: f.tempMax }));
   if (f.fogSea !== undefined && f.fogSea >= 30) out.push(t('fact.fogSea', { n: f.fogSea }));
+  if (f.fogTop !== undefined) out.push(t('fact.fogTop', { m: f.fogTop }));
   if (genre === 'landscape') out.push(t('fact.lowCloud', { n: f.lowCloudMean }));
   out.push(t('fact.cloud', { n: f.cloudMean }));
   if (genre === 'astro' && f.moonIllumination !== undefined) out.push(t('fact.moon', { n: Math.round(f.moonIllumination * 100) }));

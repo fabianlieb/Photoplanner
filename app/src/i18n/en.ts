@@ -168,6 +168,8 @@ export const en = {
   'r.rainbow': 'Rainbow likely {from}–{to}: sun {sun}° behind you, look {dir}.',
   'r.clearing': 'Rain stops around {time}, then sun: dramatic clearing.',
   'r.rainStops': 'Rain stops around {time}: wet streets and reflections.',
+  'r.fogSeaTop': 'Fog sea likely: fog top ~{top} m, you are at {ele} m.',
+  'fact.fogTop': 'fog top ~{m} m',
   'r.wetStreets': 'Wet streets: reflections.',
   'r.cityFog': 'Fog in town: moody light.',
   'r.cityLights': 'City lights at blue hour.',
@@ -254,6 +256,11 @@ export const en = {
   'rain.stop': 'Rain stops at {time}.',
   'rain.stopSun': 'Rain stops at {time}, then sun.',
   'rain.gone': 'The 15-minute forecast no longer shows a rainbow or a rain stop in this window.',
+
+  // Fog top
+  'fogTop.line': '{day} morning: fog top ~{top} m',
+  'fogTop.above': 'above: {spots}',
+  'fogTop.inside': 'inside: {spots}',
 
   // Milky Way
   'mw.title': 'Milky Way',

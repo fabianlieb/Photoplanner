@@ -1,6 +1,7 @@
 // IndexedDB via Dexie. All data stays on the device.
 
 import { Dexie, type Table } from 'dexie';
+import type { FogOutlook } from '../engine/fogSea';
 import type { IsoDate, PlanResult, PointDayWeather, Spot, StartPoint, Suggestion, WeekendInput } from '../engine/types';
 import type { TravelCacheRow } from './routing';
 
@@ -40,6 +41,8 @@ export interface WeekendPlan {
   /** Kit items ticked off while packing, per suggestion id. */
   packed?: Record<string, string[]>;
   weather?: { fetchedAt?: string; fromStaleCache: boolean; error?: string };
+  /** Fog top on the weekend mornings (when a fog sea is in the forecast). */
+  fog?: FogOutlook[];
 }
 
 export class PhotoDB extends Dexie {

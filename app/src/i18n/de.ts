@@ -168,6 +168,8 @@ export const de: Record<TextKey, string> = {
   'r.rainbow': 'Regenbogen wahrscheinlich {from}–{to}: Sonne {sun}° hinter dir, Blick nach {dir}.',
   'r.clearing': 'Regen hört gegen {time} auf, dann Sonne: dramatisches Aufklaren.',
   'r.rainStops': 'Regen hört gegen {time} auf: nasse Strassen und Spiegelungen.',
+  'r.fogSeaTop': 'Nebelmeer wahrscheinlich: Nebelobergrenze ~{top} m, du bist auf {ele} m.',
+  'fact.fogTop': 'Nebelobergrenze ~{m} m',
   'r.wetStreets': 'Nasse Strassen: Spiegelungen.',
   'r.cityFog': 'Nebel in der Stadt: stimmungsvolles Licht.',
   'r.cityLights': 'Stadtlichter zur blauen Stunde.',
@@ -254,6 +256,11 @@ export const de: Record<TextKey, string> = {
   'rain.stop': 'Regen hört um {time} auf.',
   'rain.stopSun': 'Regen hört um {time} auf, dann Sonne.',
   'rain.gone': 'Die 15-Minuten-Prognose zeigt in diesem Fenster keinen Regenbogen und kein Regenende mehr.',
+
+  // Fog top
+  'fogTop.line': '{day} früh: Nebelobergrenze ~{top} m',
+  'fogTop.above': 'darüber: {spots}',
+  'fogTop.inside': 'im Nebel: {spots}',
 
   // Milky Way
   'mw.title': 'Milchstrasse',

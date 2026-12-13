@@ -12,6 +12,7 @@ import { exclusionSummary, settingsLine, updatedLabel, weekendDates } from '../f
 import { currentPosition } from '../location';
 import { navigate } from '../router';
 import { AuroraAlert } from './AuroraAlert';
+import { FogLine } from './FogLine';
 import { SeasonLine } from './SeasonLine';
 import { SuggestionCard } from './SuggestionCard';
 
@@ -72,6 +73,7 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
 
       {profile && <AuroraAlert days={days} profile={profile} {...(input?.startPointId ? { startPointId: input.startPointId } : {})} />}
       {(days.sat ?? days.sun) && <SeasonLine date={(days.sat ?? days.sun) as string} />}
+      {plan?.fog && plan.fog.length > 0 && <FogLine fog={plan.fog} days={days} />}
 
       {noGear && (
         <Notice tone="warn">

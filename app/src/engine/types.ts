@@ -262,6 +262,8 @@ export interface HourWeather {
   precipitation: number;
   /** cm */
   snowfall: number;
+  /** Top of the fog / stratus layer, m a.s.l., from the pressure-level profile (valley points only). */
+  fogTop?: number;
 }
 
 export interface PointDayWeather {
@@ -340,6 +342,8 @@ export interface ConditionFacts {
   gustMax: number;
   precipSum: number;
   fogSea?: number;
+  /** Estimated fog top, m a.s.l. */
+  fogTop?: number;
   moonIllumination?: number;
   newSnow72h?: number;
 }
