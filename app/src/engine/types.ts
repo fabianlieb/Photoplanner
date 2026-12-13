@@ -189,6 +189,13 @@ export type Highlight =
   | 'waterbirds'
   | 'birds';
 
+/** A planned picture at a spot (composition note), ticked off when done. */
+export interface ShotNote {
+  id: string;
+  text: string;
+  done?: boolean;
+}
+
 export interface Spot {
   id: string;
   name: string;
@@ -227,6 +234,8 @@ export interface Spot {
   note?: string;
   noteDe?: string;
   link?: string;
+  /** Your shot list for this spot. */
+  shots?: ShotNote[];
 }
 
 // ---------------------------------------------------------------------------

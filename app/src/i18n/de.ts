@@ -236,6 +236,21 @@ export const de: Record<TextKey, string> = {
   'cal.eve': 'Vorabend-Check: {spot} – Prognose nochmals ansehen',
   'cal.depart': 'Abfahrt in {min} min: {spot}',
 
+  // Shot list and reference photos
+  'shots.title': 'Bildideen',
+  'shots.hint': 'Bilder, die du hier willst',
+  'shots.empty': 'Noch keine Bildideen.',
+  'shots.placeholder': 'z. B. Säntis-Ebenen mit 300 mm',
+  'shots.remove': '{text} entfernen',
+  'photos.title': 'Referenzbilder',
+  'photos.hint': 'Aus deinen Fotos · nur auf diesem Telefon',
+  'photos.add': '+ Foto',
+  'photos.adding': 'Wird hinzugefügt …',
+  'photos.delete': 'Foto löschen',
+  'photos.close': 'Schliessen',
+  'photos.alt': 'Referenzbild {n}',
+  'photos.failed': 'Dieses Bild konnte nicht gelesen werden.',
+
   // Gear
   'gear.overline': 'Inventar',
   'gear.title': 'Ausrüstung',

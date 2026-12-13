@@ -236,6 +236,21 @@ export const en = {
   'cal.eve': 'Evening check: {spot} – look at the forecast again',
   'cal.depart': 'Leave in {min} min: {spot}',
 
+  // Shot list and reference photos
+  'shots.title': 'Shot list',
+  'shots.hint': 'Pictures you want here',
+  'shots.empty': 'No shots planned yet.',
+  'shots.placeholder': 'e.g. Säntis layers at 300 mm',
+  'shots.remove': 'Remove {text}',
+  'photos.title': 'Reference photos',
+  'photos.hint': 'From your camera roll · only on this phone',
+  'photos.add': '+ Photo',
+  'photos.adding': 'Adding …',
+  'photos.delete': 'Delete photo',
+  'photos.close': 'Close',
+  'photos.alt': 'Reference photo {n}',
+  'photos.failed': 'This picture could not be read.',
+
   // Gear
   'gear.overline': 'Inventory',
   'gear.title': 'Gear',

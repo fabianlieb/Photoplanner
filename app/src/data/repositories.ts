@@ -86,6 +86,7 @@ export async function ensureSeed(db: PhotoDB): Promise<void> {
         ...(old.hidden !== undefined ? { hidden: old.hidden } : {}),
         ...(old.shotCount !== undefined ? { shotCount: old.shotCount } : {}),
         ...(old.travelMinutes !== undefined ? { travelMinutes: old.travelMinutes } : {}),
+        ...(old.shots !== undefined ? { shots: old.shots } : {}),
       };
     });
     await db.spots.bulkPut(rows);
@@ -104,7 +105,12 @@ export const getSpot = async (db: PhotoDB, id: string) => {
   return s ? withDarkness(s) : undefined;
 };
 export const saveSpot = (db: PhotoDB, s: Spot) => db.spots.put(s);
-export const deleteSpot = (db: PhotoDB, id: string) => db.spots.delete(id);
+export async function deleteSpot(db: PhotoDB, id: string): Promise<void> {
+  await db.transaction('rw', db.spots, db.photos, async () => {
+    await db.spots.delete(id);
+    await db.photos.where('spotId').equals(id).delete();
+  });
+}
 
 export async function updateSpot(db: PhotoDB, id: string, patch: Partial<Spot>): Promise<void> {
   const s = await db.spots.get(id);

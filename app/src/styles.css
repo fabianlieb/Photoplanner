@@ -2334,3 +2334,37 @@ button.gear-card {
 .grid-2 > .field {
   justify-content: flex-end;
 }
+
+/* Shot list and reference photos */
+.shot-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.thumb-btn {
+  padding: 0;
+  border: 0;
+  background: var(--soft);
+  cursor: pointer;
+}
+.thumb-btn img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.file-btn {
+  position: relative;
+  align-self: flex-start;
+}
+.photo-view img {
+  display: block;
+  max-width: 100%;
+  max-height: 60dvh;
+  margin: 0 auto;
+}

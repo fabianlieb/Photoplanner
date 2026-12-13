@@ -16,6 +16,16 @@ export interface WeatherCacheRow {
   days: Record<IsoDate, PointDayWeather>;
 }
 
+/** A reference photo for a spot (from the camera roll, shrunk to save space). */
+export interface PhotoRow {
+  id: string;
+  spotId: string;
+  blob: Blob;
+  width: number;
+  height: number;
+  createdAt: string;
+}
+
 /** Suggestions of one weekend and the chosen plan. */
 export interface WeekendPlan {
   /** Saturday of the weekend (Sunday if computed on a Sunday). */
@@ -38,6 +48,7 @@ export class PhotoDB extends Dexie {
   plans!: Table<WeekendPlan, string>;
   weatherCache!: Table<WeatherCacheRow, string>;
   travelCache!: Table<TravelCacheRow, string>;
+  photos!: Table<PhotoRow, string>;
 
   constructor(name = 'photoplanner') {
     super(name);
@@ -49,6 +60,8 @@ export class PhotoDB extends Dexie {
     });
     // Routed travel times (OSRM, timetable).
     this.version(2).stores({ travelCache: 'id' });
+    // Reference photos per spot.
+    this.version(3).stores({ photos: 'id, spotId' });
   }
 }
 

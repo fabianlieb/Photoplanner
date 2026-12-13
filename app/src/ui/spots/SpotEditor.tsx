@@ -11,6 +11,7 @@ import { Choice, Field, Notice, PageHead, showToast } from '../components';
 import { fmtTime, genreName, spotName, spotNote, windowName } from '../format';
 import { formatCoordinates, parseCoordinatesOrLink, swisstopoUrl } from '../geo';
 import { goBack, navigate } from '../router';
+import { SpotShots } from './SpotShots';
 
 export function SpotEditor({ id }: { id: string }) {
   useLanguage();
@@ -105,6 +106,7 @@ export function SpotEditor({ id }: { id: string }) {
         </span>
         {spotNote(spot) && <Notice>{spotNote(spot)}</Notice>}
         {actions}
+        <SpotShots spot={spot} onChange={setSpot} />
         <label className="check">
           <input type="checkbox" checked={!!spot.hidden} onChange={(e) => persist({ ...spot, hidden: e.target.checked })} />
           {t('spot.hide')}
@@ -167,6 +169,7 @@ export function SpotEditor({ id }: { id: string }) {
           />
         </div>
       )}
+      <SpotShots spot={spot} onChange={setSpot} />
       <Field label={t('spot.note')} htmlFor="s-note">
         <textarea id="s-note" className="input" value={spot.note ?? ''} onChange={(e) => setSpot({ ...spot, note: e.target.value })} />
       </Field>

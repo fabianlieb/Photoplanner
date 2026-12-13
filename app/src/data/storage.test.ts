@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { GENRES, LIGHT_WINDOWS } from '../engine/types';
 import { PhotoDB } from './db';
-import { ensureSeed, getInput, getProfile, listSpots, saveProfile, updateSpot } from './repositories';
+import { addPhoto, listPhotos } from './photos';
+import { deleteSpot, ensureSeed, getInput, getProfile, listSpots, saveProfile, saveSpot, updateSpot } from './repositories';
 import { SEED_SPOTS } from './seed';
 
 let n = 0;
@@ -44,6 +45,26 @@ describe('storage', () => {
     const h = (await listSpots(db)).find((s) => s.id === 'hoernli');
     expect(h?.favorite).toBe(true);
     expect(h?.shotCount).toBe(2);
+  });
+
+  it('keeps the shot list of a start-list spot when the start list is refreshed', async () => {
+    const db = freshDb();
+    await ensureSeed(db);
+    await updateSpot(db, 'hoernli', { shots: [{ id: 'a', text: 'Säntis layers', done: true }] });
+    await db.settings.put({ key: 'seedVersion', value: 0 });
+    await ensureSeed(db);
+    expect((await listSpots(db)).find((s) => s.id === 'hoernli')?.shots).toEqual([{ id: 'a', text: 'Säntis layers', done: true }]);
+  });
+
+  it('stores reference photos per spot and deletes them with an own spot', async () => {
+    const db = freshDb();
+    await saveSpot(db, { id: 'own-1', name: 'Own', point: { lat: 47, lon: 8, elevation: 500 }, walkMinutes: 0, genres: { landscape: { windows: ['sunset'] } }, own: true });
+    const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' });
+    await addPhoto(db, 'own-1', { blob, width: 10, height: 8 }, new Date('2026-12-13T10:00:00Z'));
+    await addPhoto(db, 'own-1', { blob, width: 10, height: 8 }, new Date('2026-12-13T11:00:00Z'));
+    expect(await listPhotos(db, 'own-1')).toHaveLength(2);
+    await deleteSpot(db, 'own-1');
+    expect(await listPhotos(db, 'own-1')).toHaveLength(0);
   });
 
   it('defaults: English, a start point, input pointing to it', async () => {

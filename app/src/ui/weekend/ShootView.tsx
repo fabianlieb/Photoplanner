@@ -16,6 +16,7 @@ import { googleMapsUrl, swisstopoUrl } from '../geo';
 import { goBack } from '../router';
 import { CalendarButton } from './CalendarButton';
 import { TransitSection, transitTimes, useTransitConnections } from './TransitSection';
+import { SpotShots } from '../spots/SpotShots';
 
 /** Placeholder while loading (the transit hook must always run). */
 const EMPTY_SUGGESTION: Suggestion = {
@@ -134,6 +135,7 @@ export function ShootView({ id }: { id: string }) {
               </Section>
             )}
             {spot && spotNote(spot) && <span className="small muted">{spotNote(spot)}</span>}
+            {spot && <SpotShots spot={spot} onChange={(next) => setD({ ...d, spots: new Map(d.spots).set(next.id, next) })} />}
           </div>
         );
       })}
