@@ -91,6 +91,16 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 - Data: `node scripts/build-osm.mjs` (Overpass API; the monthly CI run refreshes it, on failure the committed snapshot stays; `--viewpoints-from <file>` uses a saved answer when the servers are busy). © OpenStreetMap contributors (ODbL).
 - `node scripts/verify-spots.mjs` compares the start list with swisstopo place names and heights.
 
+### Planning helpers
+
+- **What's in season** (`src/engine/season.ts`): ibex, chamois and red deer ruts, wintering waterbirds, bird migration, marmots, larch gold and autumn colours by elevation, crocus meadows, alpine flowers, fog-sea season, Christmas markets, Milky Way season, meteor showers. Shown on the weekend screen («In season», «Soon»); matching spots get a bonus and the season as first reason. Dates are approximate Swiss timing.
+- **Milky Way** (`milkyWay.ts`): galactic core position from its sky coordinates and the sidereal time; up above 5° in the dark (it culminates at ~14° in Switzerland, so a free southern horizon matters). Astro bonus and times in the reason; shoot plan with times, highest point and a compass.
+- **Aurora** (`aurora.ts`): NOAA SWPC Kp forecast (cached 3 h). From Kp 6 the aurora can be photographed low in the north, from Kp 7 it may be visible. Alert card on the weekend screen; astro bonus on a clear night. No push notifications (a PWA cannot run in the background on iOS).
+- **Rainbow and rain stop** (`rainbow.ts`): rain and sunshine in the same hour with the sun 1–40° high → rainbow opposite the sun; rain that stops in or before the window and stays dry for 90 min → clearing (landscape) or wet streets (street). The shoot plan refines it with Open-Meteo's real 15-minute forecast (ICON-D2, ~48 h ahead).
+- **Fog top** (`fogTop.ts`): humidity and cloud cover on the 1000–800 hPa levels (Open-Meteo best match, one extra request for the valley points) give the top of the fog / stratus layer, ±100 m. A summit inside the layer gets no fog sea; weekend line «Sunday morning: fog top ~950 m · above: Hörnli · inside: Uetliberg».
+- **Sun and moon behind a landmark** (`alignment.ts`): per spot a peak or tower from swisstopo; dates of the next 12 months when the sun or a full moon rises or sets on it (earth curvature and refraction included), and a bonus when it happens in a planned window.
+- **Shot list and reference photos** per spot: composition notes to tick off and pictures from the camera roll (shrunk to 1600 px, stored only on the phone).
+
 ### Spots
 
 31 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres: fog-sea viewpoints, passes with dark skies, wildlife sites with season and minimum focal length, old towns. **Coordinates are approximate – check before going.** Cable car times are rough winter values. Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
@@ -108,7 +118,13 @@ app/
 │  │  ├─ astro.ts        sun, moon, darkness, meteor showers
 │  │  ├─ windows.ts      light windows per date and place
 │  │  ├─ conditions.ts   condition score per genre
-│  │  ├─ fogSea.ts       fog sea heuristic (from the Weekendplanner)
+│  │  ├─ fogSea.ts       fog sea heuristic (from the Weekendplanner) + weekend fog outlook
+│  │  ├─ fogTop.ts       fog top from the pressure-level profile
+│  │  ├─ season.ts       what's in season
+│  │  ├─ milkyWay.ts     galactic core position
+│  │  ├─ aurora.ts       Kp forecast → aurora chance
+│  │  ├─ rainbow.ts      rainbow and rain stop
+│  │  ├─ alignment.ts    sun / moon behind a landmark
 │  │  ├─ gear.ts         gear coverage, kit, NPF rule
 │  │  ├─ schedule.ts     departure, walk, cable car, back home
 │  │  ├─ travel.ts       travel estimate
@@ -124,11 +140,13 @@ app/
 
 - **Weather:** [Open-Meteo](https://open-meteo.com/) – MeteoSwiss ICON-CH (+ global model for visibility and beyond 5 days), CC BY 4.0, non-commercial. Attribution on every screen.
 - **Sun and moon:** computed locally with [suncalc](https://github.com/mourner/suncalc).
+- **Kp forecast:** [NOAA SWPC](https://www.swpc.noaa.gov/) (public domain).
+- **Landmarks:** swisstopo SearchServer (swissNAMES3D) and height service (swissALTI3D).
 - **Map:** swisstopo tiles (© swisstopo), wildlife rest zones (BAFU).
 
 ## Known limits (next steps)
 
 - **Evening check, Sunday feedback, logbook, spot radar** are not built yet (next release, as in the Weekendplanner).
 - **Travel times:** real times from OSRM (car, × 1.1 + 10 min for traffic and parking) and the Swiss timetable (transport.opendata.ch: walk to the stop, fastest Saturday connection, walk on); cached on the device, estimate from the air distance when offline. Only the start point rounded to ~1 km is sent.
-- **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback.
+- **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback. The fog top, rainbow and alignment bonuses are not calibrated yet.
 - **Discover new** uses OpenStreetMap viewpoints; Wikimedia Commons photo hotspots and GBIF wildlife sightings are not used yet.
