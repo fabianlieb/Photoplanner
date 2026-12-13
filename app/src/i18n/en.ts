@@ -327,7 +327,7 @@ export const en = {
   'pick.noneFit': 'No lens of this brand fits your cameras. Untick «Only lenses that fit my cameras» to see all.',
   'pick.chooseBrand': 'Choose a brand to see the models.',
   'pick.manual': 'Not in the list? Enter it by hand',
-  'pick.catalogNote': 'Catalogue status end of 2026: Fujifilm from the X-T1 on, Nikon, Canon, Sony, OM System / Olympus, Panasonic, Leica and Sigma from 2014 on, plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses.',
+  'pick.catalogNote': 'Catalogue status end of 2026: Fujifilm from the X-T1 on, Nikon, Canon, Sony and OM System / Olympus from 2014 on, plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses.',
 
   // Spots
   'spots.overline': 'Your list + start list',

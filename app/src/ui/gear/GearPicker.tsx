@@ -16,8 +16,8 @@ const formatOf = (i: Item): SensorFormat => (isBody(i) ? i.sensor : i.format);
 
 /** Name as it appears in the gear list: «Fujifilm X-T5», «Sigma 18-50mm F2.8 DC DN | Contemporary», «XF 16mm F1.4 R WR». */
 export function gearName(i: Item): string {
-  if (isBody(i)) return i.brand === 'om' ? i.name : `${BRAND_LABEL[i.brand]} ${i.name}`; // «Panasonic Lumix S5», «Leica Q3», «Sigma fp»
-  const firstParty = ['fujifilm', 'nikon', 'canon', 'sony', 'om', 'panasonic', 'leica'].includes(i.brand);
+  if (isBody(i)) return i.brand === 'om' ? i.name : `${BRAND_LABEL[i.brand]} ${i.name}`;
+  const firstParty = ['fujifilm', 'nikon', 'canon', 'sony', 'om'].includes(i.brand);
   return firstParty ? i.name : `${BRAND_LABEL[i.brand]} ${i.name}`;
 }
 

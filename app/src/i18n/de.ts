@@ -327,7 +327,7 @@ export const de: Record<TextKey, string> = {
   'pick.noneFit': 'Kein Objektiv dieser Marke passt an deine Kameras. Häkchen bei «Nur Objektive, die an meine Kameras passen» entfernen, um alle zu sehen.',
   'pick.chooseBrand': 'Wähle eine Marke, um die Modelle zu sehen.',
   'pick.manual': 'Nicht in der Liste? Von Hand eintragen',
-  'pick.catalogNote': 'Katalog Stand Ende 2026: Fujifilm ab X-T1, Nikon, Canon, Sony, OM System / Olympus, Panasonic, Leica und Sigma ab 2014, dazu beliebte Objektive von Sigma, Tamron, Viltrox, Samyang und Laowa.',
+  'pick.catalogNote': 'Katalog Stand Ende 2026: Fujifilm ab X-T1, Nikon, Canon, Sony und OM System / Olympus ab 2014, dazu beliebte Objektive von Sigma, Tamron, Viltrox, Samyang und Laowa.',
 
   // Spots
   'spots.overline': 'Deine Liste + Startliste',

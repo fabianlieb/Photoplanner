@@ -76,7 +76,7 @@ Score = 0.7 × conditions + 0.3 × fit. All limits are in [`src/engine/threshold
 
 ### Gear (`src/engine/gear.ts`, catalogue `src/data/gearCatalog.ts`)
 
-**Add a camera / lens** opens the catalogue: choose the **brand**, then the **sensor size**, then the model (with search). Cameras: Fujifilm from the X-T1 on (X, X100 compacts, GFX), Nikon (Z, F DSLRs), Canon (RF, EF, EF-S, EF-M, PowerShot), Sony (E full frame and APS-C, RX compacts), OM System / Olympus, Panasonic (Lumix S on L-Mount, Lumix G/GH on MFT), Leica (SL, CL/TL, Q) and Sigma (fp, BF), from 2014 on (status end of 2026). Lenses: the makers' own plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses, one entry per mount; «Only lenses that fit my cameras» hides the rest. Models missing from the catalogue (status mid-2026) can be entered by hand.
+**Add a camera / lens** opens the catalogue: choose the **brand**, then the **sensor size**, then the model (with search). Cameras: Fujifilm from the X-T1 on (X, X100 compacts, GFX), Nikon (Z, F DSLRs), Canon (RF, EF, EF-S, EF-M, PowerShot), Sony (E full frame and APS-C, RX compacts) and OM System / Olympus, from 2014 on (status end of 2026). Lenses: the makers' own plus popular Sigma, Tamron, Viltrox, Samyang and Laowa lenses, one entry per mount; «Only lenses that fit my cameras» hides the rest. Models missing from the catalogue (status mid-2026) can be entered by hand.
 
 Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 crop factor); lenses have mount, focal range, widest aperture. Lenses fit bodies with the same mount (Canon APS-C DSLRs also take EF lenses). The engine:
 
