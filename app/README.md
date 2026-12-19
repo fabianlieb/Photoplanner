@@ -103,7 +103,7 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 
 ### Spots
 
-31 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres: fog-sea viewpoints, passes with dark skies, wildlife sites with season and minimum focal length, old towns. **Coordinates are approximate – check before going.** Cable car times are rough winter values. Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
+30 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres: fog-sea viewpoints, passes with dark skies, wildlife sites with season and minimum focal length, old towns. **Coordinates are approximate – check before going.** Cable car times are rough winter values. Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
 
 ---
 
