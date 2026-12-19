@@ -487,6 +487,10 @@ export const de: Record<TextKey, string> = {
   'map.details': 'Plan ›',
   'map.spot': 'Spot ›',
   'map.legend.watchlist': 'auf deiner Merkliste',
+  'map.discover': 'Aussichtspunkte zum Entdecken (OSM)',
+  'map.discoverLine': 'Aussichtspunkt · {ele} m · noch nicht in deinen Spots',
+  'map.addSpot': 'Als meinen Spot hinzufügen',
+  'map.legend.discover': 'Aussichtspunkt zum Entdecken',
   'map.wildlifeZones': 'Wildruhezonen',
 
   // Profile

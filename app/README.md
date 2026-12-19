@@ -86,6 +86,7 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 
 ### Discover new spots and night-sky darkness
 
+- **Viewpoints on the map:** the OpenStreetMap viewpoints that are not spots yet show as grey dots (layer switch top right); tap one and «Add as my spot».
 - **Viewpoints near you** (Spots → Discover new): 1,070 named viewpoints in Switzerland from OpenStreetMap that are not yet in your list, nearest first, with height, travel time and Bortle class (Astro filter: only Bortle ≤ 4). «Add» makes one your spot (landscape at sunrise and sunset, astro too under a dark sky) – then check the walk and the light windows.
 - **Night-sky darkness** for every spot is estimated from towns (Walker's law, see [CALIBRATION.md](CALIBRATION.md)).
 - Data: `node scripts/build-osm.mjs` (Overpass API; the monthly CI run refreshes it, on failure the committed snapshot stays; `--viewpoints-from <file>` uses a saved answer when the servers are busy). © OpenStreetMap contributors (ODbL).
@@ -103,7 +104,7 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 
 ### Spots
 
-30 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres: fog-sea viewpoints, passes with dark skies, wildlife sites with season and minimum focal length, old towns. **Coordinates are approximate – check before going.** Cable car times are rough winter values. Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
+91 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres and all regions (landscape 58, street 32, astro 18, wildlife 16 – a spot can have several): fog-sea viewpoints, lakes and gorges, dark passes open in winter, bird reserves and ibex ridges with season and minimum focal length, old towns and lake fronts. Batch 2 (December 2026) was checked against swisstopo (name search and height); cable-car spots are left out until their timetables are checked. `src/data/seed.test.ts` guards the list (unique ids, inside Switzerland, parking near the spot, valley below the summit, dark sky for astro). **Coordinates are approximate – check before going.** Cable car times are rough winter values. Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
 
 ---
 

@@ -487,6 +487,10 @@ export const en = {
   'map.details': 'Plan ›',
   'map.spot': 'Spot ›',
   'map.legend.watchlist': 'on your watchlist',
+  'map.discover': 'Viewpoints to discover (OSM)',
+  'map.discoverLine': 'Viewpoint · {ele} m · not in your spots yet',
+  'map.addSpot': 'Add as my spot',
+  'map.legend.discover': 'viewpoint to discover',
   'map.wildlifeZones': 'Wildlife rest zones',
 
   // Profile

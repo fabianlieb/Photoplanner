@@ -1,5 +1,6 @@
 // Map: this weekend's suggestions (1–3), Plan B, the start point and all spots on the swisstopo map, with
-// wildlife rest zones as an overlay. Each spot shows the symbol of its main genre (red: on the watchlist).
+// wildlife rest zones as an overlay. Viewpoints from OpenStreetMap that are not spots yet show as small grey dots
+// (switchable); tap one to add it as your spot. Each spot shows the symbol of its main genre (red: on the watchlist).
 // Leaflet is loaded only with this view. Tiles need internet.
 
 import L from 'leaflet';
@@ -7,7 +8,8 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import { getDb } from '../../data/db';
 import { getCurrentPlan } from '../../data/planner';
-import { getProfile, listSpots } from '../../data/repositories';
+import { getProfile, listSpots, saveSpot } from '../../data/repositories';
+import { loadViewpoints, newViewpoints, viewpointToSpot } from '../../data/viewpoints';
 import { primaryGenre, spotGenres } from '../../engine/spots';
 import type { Genre, Spot, Suggestion } from '../../engine/types';
 import { GENRES } from '../../engine/types';
@@ -60,7 +62,9 @@ export function MapView() {
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>');
     L.tileLayer(WMTS('ch.swisstopo.pixelkarte-farbe', 'jpeg'), { maxZoom: 18, minZoom: 7, attribution: SWISSTOPO }).addTo(map);
     const zones = L.tileLayer(WMTS('ch.bafu.wrz-wildruhezonen_portal', 'png'), { maxZoom: 18, opacity: 0.7, attribution: 'BAFU' });
-    L.control.layers(undefined, { [t('map.wildlifeZones')]: zones }, { collapsed: true }).addTo(map);
+    // Many small dots: drawn on one canvas, below the spot pins.
+    const discover = L.layerGroup().addTo(map);
+    L.control.layers(undefined, { [t('map.discover')]: discover, [t('map.wildlifeZones')]: zones }, { collapsed: true }).addTo(map);
     map.setView([46.8, 8.3], 8);
 
     let alive = true;
@@ -91,6 +95,24 @@ export function MapView() {
           .bindPopup(popup(spotName(spot), spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }))
           .addTo(map);
       }
+      void loadViewpoints().then((all) => {
+        if (!alive) return;
+        // Small dots, but a finger-sized tap area.
+        const renderer = L.canvas({ padding: 0.5, tolerance: 10 });
+        for (const v of newViewpoints(all, spots, { lat: 46.8, lon: 8.3 })) {
+          L.circleMarker([v.lat, v.lon], { renderer, radius: 4, color: '#ffffff', weight: 1, fillColor: '#6e6e6e', fillOpacity: 0.85 })
+            .bindPopup(
+              popup(v.name, t('map.discoverLine', { ele: v.ele }), {
+                label: t('map.addSpot'),
+                go: () => {
+                  const spot = viewpointToSpot(v, t('spot.osmNote'));
+                  void saveSpot(db, spot).then(() => navigate('spot', { id: spot.id }));
+                },
+              }),
+            )
+            .addTo(discover);
+        }
+      });
       if (plan) {
         L.marker([plan.startPoint.lat, plan.startPoint.lon], { icon: startPin() })
           .bindPopup(popup(plan.startPoint.id === 'here' ? t('settings.here') : plan.startPoint.name, t('map.legend.start')))
@@ -127,6 +149,9 @@ export function MapView() {
             {genreName(g)}
           </span>
         ))}
+        <span className="legend-genre">
+          <span className="pp-legend-dot" /> {t('map.legend.discover')}
+        </span>
         <span className="legend-genre">
           <span className="pp-legend-spot pp-pin-star">
             <GenreIcon genre="landscape" size={11} />

@@ -2536,3 +2536,15 @@ button.gear-card {
 .sg-kit {
   color: var(--muted);
 }
+
+/* Map: viewpoints to discover */
+.pp-legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6e6e6e;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 1px #6e6e6e;
+  vertical-align: 0;
+}
