@@ -164,4 +164,5 @@ app/
 - **Evening check, Sunday feedback, logbook, spot radar** are not built yet (next release, as in the Weekendplanner).
 - **Travel times:** real times from OSRM (car, × 1.1 + 10 min for traffic and parking) and the Swiss timetable (transport.opendata.ch: walk to the stop, fastest Saturday connection, walk on); cached on the device, estimate from the air distance when offline. Only the start point rounded to ~1 km is sent.
 - **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback. The fog top, rainbow and alignment bonuses are not calibrated yet.
-- **Discover new** uses OpenStreetMap viewpoints; Wikimedia Commons photo hotspots and GBIF wildlife sightings are not used yet.
+- **Spots to discover:** photos are counted only for the 400 most promising of the 1,070 OSM viewpoints (Wikimedia Commons allows about one request every few seconds); the cache in `scripts/data` lets later runs count more.
+- **Cable-car times** come from the published timetable, which reaches 17.03.2027; after that the cable-car spots are not suggested until the times are read again. The Säntis cable car is not in the public timetable.
