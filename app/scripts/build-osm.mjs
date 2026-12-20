@@ -1,6 +1,8 @@
 // OpenStreetMap data for the app (© OpenStreetMap contributors, ODbL), via the Overpass API:
-//  1. public/catalog/viewpoints.json – named viewpoints (tourism=viewpoint) in Switzerland for «Discover new»,
-//     with the terrain height from swisstopo (swissALTI3D height service) where OSM has no `ele`.
+//  1. scripts/data/osm-viewpoints.json – named viewpoints (tourism=viewpoint) in Switzerland, with the terrain
+//     height from swisstopo (swissALTI3D height service) where OSM has no `ele`; and scripts/data/osm-extras.json –
+//     bird hides, observation towers, waterfalls and castles. Both are inputs of scripts/build-discover.mjs,
+//     which picks the best ones for the app (public/catalog/discover.json).
 //  2. src/data/towns.json – places with a population in and around Switzerland (also Milan, Lyon side, …)
 //     for the night-sky darkness estimate (Walker's law, src/engine/skyGlow.ts).
 // Run: node scripts/build-osm.mjs   (the monthly CI run refreshes it; on failure the committed snapshot stays)
@@ -12,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const UA = 'Photoplanner-build/0.1 (open-source PWA, github.com/fabianlieb/Photoplanner)';
+const UA = 'spot-builder/0.2 (open-source build script)';
 const ENDPOINTS = [
   process.env.OVERPASS_URL,
   'https://overpass-api.de/api/interpreter',
@@ -92,9 +94,22 @@ for (const el of vp) {
 }
 viewpoints.sort((a, b) => a.name.localeCompare(b.name));
 if (viewpoints.length < 200) throw new Error(`only ${viewpoints.length} viewpoints – keeping the old file`);
-mkdirSync(join(root, 'public', 'catalog'), { recursive: true });
-writeFileSync(join(root, 'public', 'catalog', 'viewpoints.json'), JSON.stringify({ source: 'OpenStreetMap contributors (ODbL)', builtAt: new Date().toISOString().slice(0, 10), viewpoints }));
+mkdirSync(join(root, 'scripts', 'data'), { recursive: true });
+writeFileSync(join(root, 'scripts', 'data', 'osm-viewpoints.json'), JSON.stringify({ source: 'OpenStreetMap contributors (ODbL)', builtAt: new Date().toISOString().slice(0, 10), viewpoints }));
 console.log(`  ${viewpoints.length} viewpoints (${looked} heights from swisstopo)`);
+
+// 1b. Bird hides, observation towers, waterfalls, castles
+console.log('bird hides, towers, waterfalls, castles …');
+try {
+  const extras = await overpass(
+    '[out:json][timeout:180];area["ISO3166-1"="CH"][admin_level=2]->.ch;(nwr["leisure"="bird_hide"](area.ch);nwr["man_made"="tower"]["tower:type"="observation"]["name"](area.ch);node["waterway"="waterfall"]["name"](area.ch);node["natural"="waterfall"]["name"](area.ch);nwr["historic"="castle"]["name"](area.ch););out center tags;',
+  );
+  if (extras.length < 500) throw new Error(`only ${extras.length} elements`);
+  writeFileSync(join(root, 'scripts', 'data', 'osm-extras.json'), JSON.stringify({ source: 'OpenStreetMap contributors (ODbL)', builtAt: new Date().toISOString().slice(0, 10), elements: extras }));
+  console.log(`  ${extras.length} elements`);
+} catch (e) {
+  console.warn(`  extras: ${e.message} – keeping scripts/data/osm-extras.json`);
+}
 
 // 2. Towns with population around Switzerland (for sky glow)
 console.log('towns …');

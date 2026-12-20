@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # Monthly: refresh OpenStreetMap viewpoints and towns (night-sky darkness) and redeploy.
+    # Monthly: refresh OpenStreetMap data, the spots to discover and the towns (night-sky darkness), and redeploy.
     - cron: '0 4 1 * *'
   workflow_dispatch:
 
@@ -33,11 +33,17 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm test
-      - name: Refresh OpenStreetMap data (viewpoints, towns)
+      - name: Refresh OpenStreetMap data (viewpoints, hides, towers, waterfalls, castles, towns)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         # On failure (busy Overpass servers) the committed snapshot is used.
         continue-on-error: true
         run: node scripts/build-osm.mjs
+      - name: Pick the spots to discover (photo counts, reserves, protected towns, sightings)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # Photo counts are cached in scripts/data, so only new places are asked. On failure the committed file stays.
+        continue-on-error: true
+        timeout-minutes: 30
+        run: node scripts/build-discover.mjs
       - name: Build
         run: npm run build
         env:

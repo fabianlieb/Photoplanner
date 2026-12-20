@@ -245,6 +245,8 @@ export interface Spot {
   link?: string;
   /** Your shot list for this spot. */
   shots?: ShotNote[];
+  /** Added from «Spots to discover»: the item's id (for its sightings). */
+  discoverId?: string;
   /** Peak or tower to line the sun / moon up with. */
   landmark?: Landmark;
 }

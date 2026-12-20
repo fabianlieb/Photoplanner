@@ -2537,14 +2537,53 @@ button.gear-card {
   color: var(--muted);
 }
 
-/* Map: viewpoints to discover */
-.pp-legend-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
+
+/* Map and list: spots to discover */
+.pp-pin-discover {
+  background: #f1f1ef;
+  color: #6e6e6e;
+  border: 1.5px solid #8a8a8a;
   border-radius: 50%;
-  background: #6e6e6e;
-  border: 1px solid #ffffff;
-  box-shadow: 0 0 0 1px #6e6e6e;
-  vertical-align: 0;
+}
+.pp-pin-discover svg {
+  display: block;
+}
+.pp-pin-discover.pp-pin-popular {
+  background: #4a4a4a;
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.pp-legend-discover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f1f1ef;
+  color: #6e6e6e;
+  border: 1.5px solid #8a8a8a;
+  vertical-align: -3px;
+}
+.pp-legend-discover.pp-pin-popular {
+  background: #4a4a4a;
+  color: #ffffff;
+  border-color: #4a4a4a;
+}
+.discover-symbol {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid #8a8a8a;
+  color: #6e6e6e;
+  background: #f1f1ef;
+}
+.discover-tag {
+  margin-left: 6px;
+  vertical-align: 1px;
 }

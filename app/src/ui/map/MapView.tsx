@@ -1,6 +1,7 @@
 // Map: this weekend's suggestions (1–3), Plan B, the start point and all spots on the swisstopo map, with
-// wildlife rest zones as an overlay. Viewpoints from OpenStreetMap that are not spots yet show as small grey dots
-// (switchable); tap one to add it as your spot. Each spot shows the symbol of its main genre (red: on the watchlist).
+// wildlife rest zones as an overlay. «Spots to discover» (curated open data, see scripts/build-discover.mjs) show as
+// small grey pins with their genre symbol, the most photographed ones dark; tap one to add it as your spot.
+// Federal landscapes (BLN), game and bird reserves can be switched on as overlays. Each spot shows the symbol of its main genre (red: on the watchlist).
 // Leaflet is loaded only with this view. Tiles need internet.
 
 import L from 'leaflet';
@@ -8,14 +9,15 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef } from 'react';
 import { getDb } from '../../data/db';
 import { getCurrentPlan } from '../../data/planner';
-import { getProfile, listSpots, saveSpot } from '../../data/repositories';
-import { loadViewpoints, newViewpoints, viewpointToSpot } from '../../data/viewpoints';
+import { getProfile, listSpots } from '../../data/repositories';
+import { loadDiscover, newDiscover, type DiscoverItem } from '../../data/discover';
+import { addDiscovered } from '../spots/DiscoverList';
 import { primaryGenre, spotGenres } from '../../engine/spots';
 import type { Genre, Spot, Suggestion } from '../../engine/types';
 import { GENRES } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { PageHead } from '../components';
-import { dayShort, genreName, spotName, windowName } from '../format';
+import { dayShort, discoverMeta, discoverName, genreName, sightingsLine, spotName, windowName } from '../format';
 import { GenreIcon, genreSvg } from '../icons';
 import { navigate } from '../router';
 
@@ -30,15 +32,20 @@ const numberPin = (kind: 'suggestion' | 'planB', label: string) => pin(`pp-pin-$
 const startPin = () => pin('pp-pin-start', '', 18);
 /** A spot: round marker with the symbol of its main genre; red when on the watchlist. */
 const spotPin = (genre: Genre, favorite: boolean) => pin(`pp-pin-spot${favorite ? ' pp-pin-star' : ''}`, genreSvg(genre, 15), 26);
+/** A spot to discover: small grey pin; the most photographed ones dark. */
+const discoverPin = (v: DiscoverItem) => pin(`pp-pin-discover${v.popular ? ' pp-pin-popular' : ''}`, genreSvg(v.genre, v.popular ? 13 : 11), v.popular ? 22 : 18);
 
-function popup(title: string, line: string, action?: { label: string; go: () => void }): HTMLElement {
+function popup(title: string, line: string | string[], action?: { label: string; go: () => void }): HTMLElement {
   const el = document.createElement('div');
   el.className = 'map-popup';
   const h = document.createElement('strong');
   h.textContent = title;
-  const p = document.createElement('div');
-  p.textContent = line;
-  el.append(h, p);
+  el.append(h);
+  for (const l of Array.isArray(line) ? line : [line]) {
+    const p = document.createElement('div');
+    p.textContent = l;
+    el.append(p);
+  }
   if (action) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -62,9 +69,21 @@ export function MapView() {
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>');
     L.tileLayer(WMTS('ch.swisstopo.pixelkarte-farbe', 'jpeg'), { maxZoom: 18, minZoom: 7, attribution: SWISSTOPO }).addTo(map);
     const zones = L.tileLayer(WMTS('ch.bafu.wrz-wildruhezonen_portal', 'png'), { maxZoom: 18, opacity: 0.7, attribution: 'BAFU' });
-    // Many small dots: drawn on one canvas, below the spot pins.
+    const overlay = (layer: string) => L.tileLayer(WMTS(layer, 'png'), { maxZoom: 18, opacity: 0.55, attribution: 'BAFU' });
     const discover = L.layerGroup().addTo(map);
-    L.control.layers(undefined, { [t('map.discover')]: discover, [t('map.wildlifeZones')]: zones }, { collapsed: true }).addTo(map);
+    L.control
+      .layers(
+        undefined,
+        {
+          [t('map.discover')]: discover,
+          [t('map.wildlifeZones')]: zones,
+          [t('map.gameReserves')]: overlay('ch.bafu.bundesinventare-jagdbanngebiete'),
+          [t('map.birdReserves')]: overlay('ch.bafu.bundesinventare-vogelreservate'),
+          [t('map.bln')]: overlay('ch.bafu.bundesinventare-bln'),
+        },
+        { collapsed: true },
+      )
+      .addTo(map);
     map.setView([46.8, 8.3], 8);
 
     let alive = true;
@@ -95,21 +114,12 @@ export function MapView() {
           .bindPopup(popup(spotName(spot), spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }))
           .addTo(map);
       }
-      void loadViewpoints().then((all) => {
+      void loadDiscover().then(({ items }) => {
         if (!alive) return;
-        // Small dots, but a finger-sized tap area.
-        const renderer = L.canvas({ padding: 0.5, tolerance: 10 });
-        for (const v of newViewpoints(all, spots, { lat: 46.8, lon: 8.3 })) {
-          L.circleMarker([v.lat, v.lon], { renderer, radius: 4, color: '#ffffff', weight: 1, fillColor: '#6e6e6e', fillOpacity: 0.85 })
-            .bindPopup(
-              popup(v.name, t('map.discoverLine', { ele: v.ele }), {
-                label: t('map.addSpot'),
-                go: () => {
-                  const spot = viewpointToSpot(v, t('spot.osmNote'));
-                  void saveSpot(db, spot).then(() => navigate('spot', { id: spot.id }));
-                },
-              }),
-            )
+        for (const v of newDiscover(items, spots, { lat: 46.8, lon: 8.3 })) {
+          const lines = [`${genreName(v.genre)} · ${discoverMeta(v)}`, ...(v.sightings?.length ? [sightingsLine(v.sightings)] : []), `${v.ele} m`];
+          L.marker([v.lat, v.lon], { icon: discoverPin(v), zIndexOffset: v.popular ? -100 : -200 })
+            .bindPopup(popup(discoverName(v), lines, { label: t('map.addSpot'), go: () => addDiscovered(v) }))
             .addTo(discover);
         }
       });
@@ -150,7 +160,16 @@ export function MapView() {
           </span>
         ))}
         <span className="legend-genre">
-          <span className="pp-legend-dot" /> {t('map.legend.discover')}
+          <span className="pp-legend-discover">
+            <GenreIcon genre="landscape" size={9} />
+          </span>{' '}
+          {t('map.legend.discover')}
+        </span>
+        <span className="legend-genre">
+          <span className="pp-legend-discover pp-pin-popular">
+            <GenreIcon genre="landscape" size={10} />
+          </span>{' '}
+          {t('map.legend.popular')}
         </span>
         <span className="legend-genre">
           <span className="pp-legend-spot pp-pin-star">

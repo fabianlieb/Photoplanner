@@ -84,12 +84,24 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 - picks the **kit** for each shoot (which body and lenses, tripod, ND filter at water, headlamp for walks in the dark, microspikes in winter) and lists what stays home,
 - computes **starting settings**, e.g. the longest sharp star exposure with the NPF rule: t = (35 × N + 30 × pixel pitch µm) / focal length.
 
-### Discover new spots and night-sky darkness
+### Spots to discover and night-sky darkness
 
-- **Viewpoints on the map:** the OpenStreetMap viewpoints that are not spots yet show as grey dots (layer switch top right); tap one and «Add as my spot».
-- **Viewpoints near you** (Spots → Discover new): 1,070 named viewpoints in Switzerland from OpenStreetMap that are not yet in your list, nearest first, with height, travel time and Bortle class (Astro filter: only Bortle ≤ 4). «Add» makes one your spot (landscape at sunrise and sunset, astro too under a dark sky) – then check the walk and the light windows.
+A curated set from open data, built by `node scripts/build-discover.mjs` into `public/catalog/discover.json`: grey pins with the genre symbol on the map (layer switch top right) and a list under Spots → Discover new (all four genres). Tap one and «Add as my spot».
+
+| What | How many | Source | Picked by |
+|---|---|---|---|
+| Most photographed places | 20 | Wikidata subjects (waterfalls, gorges, castles, abbeys, bridges …) and OSM places | geotagged pictures on Wikimedia Commons within 300 m |
+| Best viewpoints | 100 | OSM viewpoints (1,070) | photos, +inside a BLN landscape, +above 1000 m; at least 2 km apart |
+| Water and migratory bird reserves | all without a start-list spot | BAFU (geo.admin.ch) | dot on a bird hide, tower or viewpoint inside or next to the reserve |
+| Game reserves (no hunting) | those with a viewpoint inside or next to them | BAFU | the viewpoint is the dot |
+| Protected towns of national importance | 50 | ISOS (BAK): towns and small towns | photos |
+| Bird hides / observation towers / waterfalls / castles | 30 / 20 / 30 / 30 | OSM | photos |
+
+- Places within reach of a start-list spot are left out. Photo counts are cached in `scripts/data/commons-counts.json`.
+- **Reported sightings** (GBIF.org) for wildlife dots and the start list's wildlife spots: ibex, chamois, red deer and marmot records within 5 km, bird species within 3 km, and the months with the most reports – they follow where and when people report, not how many animals live there.
+- Map overlays: wildlife rest zones, game reserves, bird reserves and BLN landscapes (BAFU).
 - **Night-sky darkness** for every spot is estimated from towns (Walker's law, see [CALIBRATION.md](CALIBRATION.md)).
-- Data: `node scripts/build-osm.mjs` (Overpass API; the monthly CI run refreshes it, on failure the committed snapshot stays; `--viewpoints-from <file>` uses a saved answer when the servers are busy). © OpenStreetMap contributors (ODbL).
+- Inputs: `node scripts/build-osm.mjs` (Overpass API) writes `scripts/data/osm-*.json` and `src/data/towns.json`. The monthly CI run refreshes both steps; on failure the committed files stay. © OpenStreetMap contributors (ODbL).
 - `node scripts/verify-spots.mjs` compares the start list with swisstopo place names and heights.
 
 ### Planning helpers
@@ -104,7 +116,7 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 
 ### Spots
 
-91 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres and all regions (landscape 58, street 32, astro 18, wildlife 16 – a spot can have several): fog-sea viewpoints, lakes and gorges, dark passes open in winter, bird reserves and ibex ridges with season and minimum focal length, old towns and lake fronts. Batch 2 (December 2026) was checked against swisstopo (name search and height); cable-car spots are left out until their timetables are checked. `src/data/seed.test.ts` guards the list (unique ids, inside Switzerland, parking near the spot, valley below the summit, dark sky for astro). **Coordinates are approximate – check before going.** Cable car times are rough winter values. Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
+99 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres and all regions (landscape 66, street 32, astro 18, wildlife 16 – a spot can have several): fog-sea viewpoints, lakes and gorges, dark passes open in winter, bird reserves and ibex ridges with season and minimum focal length, old towns and lake fronts. Batch 2 (December 2026) was checked against swisstopo (name search and height); batch 3 adds eight cable-car spots (Gornergrat, Bachalpsee, Pilatus, Weissenstein, Männlichen, Fronalpstock, Moléson, Ebenalp) with first and last rides from the official timetable (transport.opendata.ch), which reaches 17.03.2027; after that they are not suggested until the times are updated. Rigi, Niederhorn and Hoher Kasten now use timetable times too. `src/data/seed.test.ts` guards the list (unique ids, inside Switzerland, parking near the spot, valley below the summit, dark sky for astro). **Coordinates are approximate – check before going.** Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
 
 ---
 
@@ -143,6 +155,8 @@ app/
 - **Sun and moon:** computed locally with [suncalc](https://github.com/mourner/suncalc).
 - **Kp forecast:** [NOAA SWPC](https://www.swpc.noaa.gov/) (public domain).
 - **Landmarks:** swisstopo SearchServer (swissNAMES3D) and height service (swissALTI3D).
+- **Spots to discover:** OpenStreetMap (ODbL); BAFU federal inventories (game reserves, water and migratory bird reserves, BLN) and BAK ISOS via geo.admin.ch; Wikidata (CC0); photo counts from the Wikimedia Commons API; occurrence counts from GBIF.org.
+- **Cable-car times:** Swiss public transport timetable via transport.opendata.ch.
 - **Map:** swisstopo tiles (© swisstopo), wildlife rest zones (BAFU).
 
 ## Known limits (next steps)

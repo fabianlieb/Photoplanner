@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { planTiming } from '../engine/schedule';
 import { haversineKm } from '../engine/util';
+import { computeDayWindows } from '../engine/windows';
 import { estimateDarkness } from './darkness';
 import { SEED_SPOTS } from './seed';
 
@@ -22,7 +24,7 @@ describe('start list', () => {
     for (const s of SEED_SPOTS) {
       expect(inSwitzerland(s.point), s.id).toBe(true);
       expect(s.point.elevation, s.id).toBeGreaterThan(190);
-      expect(s.point.elevation, s.id).toBeLessThan(3000);
+      expect(s.point.elevation, s.id).toBeLessThan(3200);
       if (s.parking) expect(haversineKm(s.point, s.parking), s.id).toBeLessThan(12);
       if (s.valley) {
         expect(s.valley.elevation, s.id).toBeLessThan(s.point.elevation - 200);
@@ -49,5 +51,32 @@ describe('start list', () => {
     expect(SEED_SPOTS.some((s) => s.point.lon < 6.6)).toBe(true);
     expect(SEED_SPOTS.some((s) => s.point.lat < 46.3)).toBe(true);
     expect(SEED_SPOTS.some((s) => s.point.lon > 10)).toBe(true);
+  });
+});
+
+describe('cable-car spots (timetable 2027)', () => {
+  const spot = (id: string) => SEED_SPOTS.find((s) => s.id === id)!;
+  const timing = (id: string, date: string, window: 'day' | 'sunset') => {
+    const s = spot(id);
+    return planTiming(s, computeDayWindows(date, s.point, 24 * 60), window, 'landscape', 120, { earliestStart: 5 * 60 });
+  };
+
+  it('Gornergrat at sunset works in January: the last train down is after blue hour', () => {
+    const t = timing('gornergrat', '2027-01-16', 'sunset');
+    expect(typeof t).toBe('object');
+  });
+
+  it('Bachalpsee by day: starts after the first gondola and is back before the last', () => {
+    const t = timing('bachalpsee', '2027-01-16', 'day');
+    if (typeof t !== 'object') throw new Error(String(t));
+    expect(t.parkingArrive).toBeGreaterThanOrEqual(8 * 60);
+    expect(t.onSpot.end + 60).toBeLessThanOrEqual(16 * 60 + 14);
+  });
+
+  it('closed periods and the end of the known timetable are respected', () => {
+    expect(timing('weissenstein', '2027-03-06', 'day')).toBe('liftClosed');
+    expect(timing('ebenalp', '2026-12-20', 'day')).toBe('liftClosed');
+    expect(timing('pilatus', '2027-04-10', 'day')).toBe('liftClosed');
+    expect(typeof timing('pilatus', '2027-02-13', 'day')).toBe('object');
   });
 });

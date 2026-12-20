@@ -18,6 +18,38 @@ export function shortDate(d: IsoDate): string {
   return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(utcDate(d));
 }
 
+/** «Aug» / «Aug.» for a month 1–12. */
+export function monthShort(m: number): string {
+  return new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, m - 1, 15)));
+}
+
+/** A discover item's name; unnamed bird hides are called by their kind. */
+export const discoverName = (v: { name: string; nameDe?: string; kind: string }) => spotName(v) || t(`kind.${v.kind}`);
+
+/** «Viewpoint · 1,240 photos · from Hide X» – what a discover item is. */
+export function discoverMeta(v: { kind: string; photos: number; ruin?: boolean; level?: string; via?: string }): string {
+  const kind = t(v.ruin ? 'kind.ruin' : `kind.${v.kind}`);
+  return [
+    v.level ? `${kind} (${t(`discover.level.${v.level}`)})` : kind,
+    v.photos > 0 ? t(v.photos >= 500 ? 'discover.photosMax' : 'discover.photos', { n: v.photos.toLocaleString(locale()) }) : undefined,
+    v.via ? t('discover.via', { name: v.via }) : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** «Ibex 1,034 · Chamois 210 · most reported in May, Aug, Oct» / «288 bird species (154,225 records) · …». */
+export function sightingsLine(list: readonly { taxon: string; n: number; species?: number; months?: number[] }[]): string {
+  const parts = list.map((s) =>
+    s.taxon === 'birds'
+      ? t('sightings.birds', { species: s.species ?? 0, n: s.n.toLocaleString(locale()) })
+      : t('sightings.mammal', { taxon: t(`taxon.${s.taxon}`), n: s.n.toLocaleString(locale()) }),
+  );
+  const months = list.find((s) => s.months?.length)?.months;
+  if (months) parts.push(t('sightings.months', { months: months.map(monthShort).join(', ') }));
+  return parts.join(' · ');
+}
+
 /** «12–13 Dec» for the weekend overline. */
 export function weekendDates(days: Partial<Record<DayKey, IsoDate>>): string {
   const list = DAY_KEYS.map((k) => days[k]).filter((d): d is IsoDate => !!d);
