@@ -26,6 +26,7 @@ import { RadarList } from './RadarList';
 import { SeasonLine } from './SeasonLine';
 import { SuggestionCard, SuggestionRow } from './SuggestionCard';
 
+const RETRY_MS = 65_000;
 const NO_SPOTS: ReadonlyMap<string, Spot> = new Map();
 
 interface State {
@@ -81,6 +82,24 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
   useEffect(() => {
     void run(refresh);
   }, []);
+
+  // After a failed load try again by itself: back online, back in the app, or after a minute (the weather service
+  // limits requests per minute).
+  const failed = !!s.plan?.weather?.error && !s.busy;
+  useEffect(() => {
+    if (!failed) return;
+    const again = () => {
+      if (document.visibilityState === 'visible') void run(false);
+    };
+    const timer = setTimeout(again, RETRY_MS);
+    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('online', again);
+      document.removeEventListener('visibilitychange', again);
+    };
+  }, [failed]);
 
   const { plan, input, profile, gear } = s;
   const spots = s.spots ?? NO_SPOTS;
@@ -142,7 +161,15 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
         </Notice>
       )}
       {s.error && <Notice tone="warn">{s.error}</Notice>}
-      {plan?.weather?.error && <Notice tone="warn">{t(plan.weather.fromStaleCache ? 'weekend.weatherStale' : 'weekend.weatherError', { error: plan.weather.error })}</Notice>}
+      {plan?.weather?.error && !s.busy && (
+        <Notice tone="warn">
+          {t(plan.weather.fromStaleCache ? 'weekend.weatherStale' : 'weekend.weatherError', { error: plan.weather.error })}
+          <br />
+          <button type="button" className="link-quiet" onClick={() => void run(false)}>
+            {t('weekend.retry')}
+          </button>
+        </Notice>
+      )}
       {s.busy && <span className="small muted" role="status">{t('weekend.computing')}</span>}
 
       {plan && chosen && <PlanCard plan={plan} chosen={chosen} spots={spots} checking={checking} />}

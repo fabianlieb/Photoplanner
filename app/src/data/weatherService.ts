@@ -54,35 +54,32 @@ export async function loadWeather(db: PhotoDB, spots: readonly Spot[], opts: Wea
   let error: string | undefined;
   let fromStaleCache = false;
   if (toFetch.length > 0) {
+    const { days, error: failed } = await fetchForecast(toFetch.map((k) => points.get(k) as GeoPoint), opts.fetchFn);
+    // Fog top for the valley points (optional: without it the fog sea is judged as before).
+    const valleys = toFetch.map((k, i) => ({ k, i })).filter((x) => valleyKeys.has(x.k) && days[x.i]);
     try {
-      const days = await fetchForecast(
-        toFetch.map((k) => points.get(k) as GeoPoint),
-        opts.fetchFn,
-      );
-      // Fog top for the valley points (optional: without it the fog sea is judged as before).
-      const valleys = toFetch.map((k, i) => ({ k, i })).filter((x) => valleyKeys.has(x.k));
-      try {
-        const tops = await fetchFogTops(valleys.map((x) => points.get(x.k) as GeoPoint), opts.fetchFn);
-        valleys.forEach(({ i }, j) => {
-          const map = tops[j];
-          if (!map?.size) return;
-          for (const day of Object.values(days[i] ?? {})) {
-            for (const h of day.hours) {
-              const top = map.get(`${day.date}T${String(h.hour).padStart(2, '0')}`);
-              if (top !== undefined) h.fogTop = top;
-            }
+      const tops = await fetchFogTops(valleys.map((x) => points.get(x.k) as GeoPoint), opts.fetchFn);
+      valleys.forEach(({ i }, j) => {
+        const map = tops[j];
+        if (!map?.size) return;
+        for (const day of Object.values(days[i] ?? {})) {
+          for (const h of day.hours) {
+            const top = map.get(`${day.date}T${String(h.hour).padStart(2, '0')}`);
+            if (top !== undefined) h.fogTop = top;
           }
-        });
-      } catch {
-        // no fog top this time
-      }
-      const fetchedAt = now.toISOString();
-      const rows: WeatherCacheRow[] = toFetch.map((key, i) => ({ key, fetchedAt, days: days[i] ?? {} }));
-      await db.weatherCache.bulkPut(rows);
-      for (const r of rows) cached.set(r.key, r);
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
-      fromStaleCache = toFetch.some((k) => cached.has(k));
+        }
+      });
+    } catch {
+      // no fog top this time
+    }
+    // What has arrived is kept, even if another part failed.
+    const fetchedAt = now.toISOString();
+    const rows: WeatherCacheRow[] = toFetch.flatMap((key, i) => (days[i] ? [{ key, fetchedAt, days: days[i] }] : []));
+    await db.weatherCache.bulkPut(rows);
+    for (const r of rows) cached.set(r.key, r);
+    if (failed) {
+      error = failed.message;
+      fromStaleCache = toFetch.some((k, i) => !days[i] && cached.has(k));
     }
   }
 

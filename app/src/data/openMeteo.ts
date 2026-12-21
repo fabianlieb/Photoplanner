@@ -35,8 +35,8 @@ const HOURLY = [
 ] as const;
 type HourlyVar = (typeof HOURLY)[number];
 
-/** Locations per request (keeps URLs short and requests light). */
-export const MAX_LOCATIONS_PER_REQUEST = 50;
+/** Locations per request: small parts (~30 KB each location) get through a weak connection more easily. */
+export const MAX_LOCATIONS_PER_REQUEST = 25;
 export const PAST_DAYS = 3;
 export const FORECAST_DAYS = 8;
 
@@ -65,6 +65,7 @@ export interface LocationResponse {
   hourly: { time: string[] } & Record<string, (number | null)[] | string[]>;
 }
 
+/** The message is shown in the app; one starting with «@» is a text key (translated when shown). */
 export class OpenMeteoError extends Error {
   constructor(message: string, readonly status?: number) {
     super(message);
@@ -144,27 +145,76 @@ export function parseLocation(loc: LocationResponse): Record<IsoDate, PointDayWe
 
 export type FetchFn = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
-/** Fetches the forecast for all points (in chunks). Result is in the same order as `points`. */
-export async function fetchForecast(points: readonly GeoPoint[], fetchFn: FetchFn = (u) => fetch(u)): Promise<Record<IsoDate, PointDayWeather>[]> {
-  const result: Record<IsoDate, PointDayWeather>[] = [];
-  for (let i = 0; i < points.length; i += MAX_LOCATIONS_PER_REQUEST) {
-    const chunk = points.slice(i, i + MAX_LOCATIONS_PER_REQUEST);
-    let res: Awaited<ReturnType<FetchFn>>;
-    try {
-      res = await fetchFn(buildForecastUrl(chunk));
-    } catch (e) {
-      throw new OpenMeteoError(`No connection to Open-Meteo (${e instanceof Error ? e.message : String(e)})`);
-    }
-    const body = (await res.json().catch(() => undefined)) as unknown;
-    if (!res.ok) {
-      const reason = body && typeof body === 'object' && 'reason' in body ? String((body as { reason: unknown }).reason) : `HTTP ${res.status}`;
-      throw new OpenMeteoError(`Open-Meteo: ${reason}`, res.status);
-    }
-    const list = (Array.isArray(body) ? body : [body]) as LocationResponse[];
-    if (list.length !== chunk.length || list.some((l) => !l || !l.hourly || !Array.isArray(l.hourly.time))) {
-      throw new OpenMeteoError('Open-Meteo: unexpected response');
-    }
-    for (const loc of list) result.push(parseLocation(loc));
+/** Parts loaded at the same time. */
+const PARALLEL = 3;
+/** Waiting time before the second and third attempt, ms. */
+export const RETRY_AFTER_MS = [600, 2000];
+const TIMEOUT_MS = 20_000;
+const defaultFetch: FetchFn = (u) => fetch(u, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export interface ForecastResult {
+  /** In the order of the points; undefined where loading failed. */
+  days: (Record<IsoDate, PointDayWeather> | undefined)[];
+  error?: OpenMeteoError;
+}
+
+/** One request; the error says whether another attempt makes sense. */
+async function fetchPart(points: readonly GeoPoint[], fetchFn: FetchFn): Promise<Record<IsoDate, PointDayWeather>[]> {
+  let res: Awaited<ReturnType<FetchFn>>;
+  try {
+    res = await fetchFn(buildForecastUrl(points));
+  } catch {
+    throw new OpenMeteoError('@weather.offline');
   }
-  return result;
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    // Cut off on the way (bad reception, app in the background or updating itself), or an error page.
+    throw new OpenMeteoError(res.ok ? '@weather.interrupted' : `Open-Meteo: HTTP ${res.status}`, res.ok ? undefined : res.status);
+  }
+  if (res.status === 429) throw new OpenMeteoError('@weather.busy', 429);
+  if (!res.ok) {
+    const reason = body && typeof body === 'object' && 'reason' in body ? String((body as { reason: unknown }).reason) : `HTTP ${res.status}`;
+    throw new OpenMeteoError(`Open-Meteo: ${reason}`, res.status);
+  }
+  const list = (Array.isArray(body) ? body : [body]) as LocationResponse[];
+  if (list.length !== points.length || list.some((l) => !l || !l.hourly || !Array.isArray(l.hourly.time))) throw new OpenMeteoError('@weather.incomplete');
+  return list.map(parseLocation);
+}
+
+/** Asking again at once does not help if the request is wrong or the limit per minute is used up (the screen tries again later). */
+const isFinal = (e: OpenMeteoError) => e.status !== undefined && e.status >= 400 && e.status < 500;
+
+/**
+ * Fetches the forecast for all points in small parts, each with up to three attempts. What has arrived is returned
+ * even if some parts failed; `error` then says why. Never throws.
+ */
+export async function fetchForecast(points: readonly GeoPoint[], fetchFn: FetchFn = defaultFetch, retryAfterMs: readonly number[] = RETRY_AFTER_MS): Promise<ForecastResult> {
+  const days: ForecastResult['days'] = points.map(() => undefined);
+  const starts = Array.from({ length: Math.ceil(points.length / MAX_LOCATIONS_PER_REQUEST) }, (_, i) => i * MAX_LOCATIONS_PER_REQUEST);
+  let error: OpenMeteoError | undefined;
+  const worker = async () => {
+    for (let from = starts.shift(); from !== undefined; from = starts.shift()) {
+      const part = points.slice(from, from + MAX_LOCATIONS_PER_REQUEST);
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const result = await fetchPart(part, fetchFn);
+          result.forEach((d, i) => (days[(from as number) + i] = d));
+          break;
+        } catch (e) {
+          const err = e instanceof OpenMeteoError ? e : new OpenMeteoError(e instanceof Error ? e.message : String(e));
+          const wait = retryAfterMs[attempt];
+          if (wait === undefined || isFinal(err)) {
+            error = err;
+            break;
+          }
+          await sleep(wait);
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL }, worker));
+  return { days, ...(error ? { error } : {}) };
 }

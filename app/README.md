@@ -84,6 +84,10 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 - picks the **kit** for each shoot (which body and lenses, tripod, ND filter at water, headlamp for walks in the dark, microspikes in winter) and lists what stays home,
 - computes **starting settings**, e.g. the longest sharp star exposure with the NPF rule: t = (35 × N + 30 × pixel pitch µm) / focal length.
 
+### Loading the weather (`src/data/openMeteo.ts`, `src/data/weatherService.ts`)
+
+Up to ~115 places are asked in parts of 25. A part that is cut off on the way (weak reception, the app updating itself) is asked for up to three times; what has arrived is kept even if another part fails, and older forecasts fill the gaps. A plan made that way is not treated as fresh: the app tries again after a minute, when it is back online or when it is opened. Open-Meteo allows 600 calls a minute; a full load counts as roughly 280.
+
 ### Cable-car times (`src/data/lifts.ts`, `src/engine/lift.ts`)
 
 First ride up, last ride up and last ride down are read live from the Swiss timetable (transport.opendata.ch) for the days being planned, for the evening check and for the spot page, and cached for two days (12 hours for the check and for days without rides). Only two public station numbers and the date are sent. A day without rides means «not running»; a date the service does not know yet, or no connection, falls back to an older answer or to the stored winter times (known until 17.03.2027). Ways round by bus are not counted: on the Rigi the timetable offers a «last» ride at 20:00 that goes down to Vitznau on the other side; the last direct train to Arth-Goldau leaves at 17:48. The shoot plan shows the last ride down in its schedule.

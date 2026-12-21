@@ -50,6 +50,8 @@ export async function getCurrentPlan(db: PhotoDB, now: Date = new Date()): Promi
 export function planIsStale(plan: WeekendPlan | undefined, input: WeekendInput, now: Date = new Date()): boolean {
   if (!plan) return true;
   if (JSON.stringify(plan.input) !== JSON.stringify(input)) return true;
+  // Made without new weather: try again at the next opening, not only after hours.
+  if (plan.weather?.error && globalThis.navigator?.onLine !== false) return true;
   // A new day: windows that are over drop out.
   if (plan.computedOn !== zurichToday(now)) return true;
   return now.getTime() - Date.parse(plan.createdAt) > PLAN_MAX_AGE_HOURS * 3600000;
