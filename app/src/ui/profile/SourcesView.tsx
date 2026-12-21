@@ -39,6 +39,7 @@ export function SourcesView() {
           </a>
         ))}
       </div>
+      <span className="tiny muted">{t('sources.trademarks')}</span>
     </>
   );
 }

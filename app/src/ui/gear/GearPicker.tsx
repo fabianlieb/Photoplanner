@@ -9,6 +9,8 @@ import type { Body, Gear, Lens, SensorFormat } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { PageHead, showToast } from '../components';
 import { goBack, navigate } from '../router';
+import { BrandLogo } from './BrandLogo';
+import { CameraDrawing, LensDrawing, SensorGlyph } from './GearDrawing';
 
 type Item = CatalogBody | CatalogLens;
 const isBody = (i: Item): i is CatalogBody => 'megapixels' in i;
@@ -101,10 +103,10 @@ export function GearPicker({ kind }: { kind: 'body' | 'lens' }) {
 
       <div className="field">
         <span className="label">1 · {t('pick.brand')}</span>
-        <div className="chip-row" role="group" aria-label={t('pick.brand')}>
+        <div className="brand-grid" role="group" aria-label={t('pick.brand')}>
           {(kind === 'body' ? BODY_BRANDS : LENS_BRANDS).map((b) => (
-            <button key={b} type="button" className="chip" aria-pressed={brand === b} onClick={() => pickBrand(b)}>
-              {BRAND_LABEL[b]}
+            <button key={b} type="button" className="brand-tile" aria-pressed={brand === b} aria-label={BRAND_LABEL[b]} onClick={() => pickBrand(b)}>
+              <BrandLogo brand={b} height={15} />
             </button>
           ))}
         </div>
@@ -116,7 +118,11 @@ export function GearPicker({ kind }: { kind: 'body' | 'lens' }) {
           <div className="chip-row" role="group" aria-label={t('pick.sensor')}>
             {(['all', ...formats] as const).map((f) => (
               <button key={f} type="button" className="chip" aria-pressed={format === f} onClick={() => setFormat(f)}>
-                {f === 'all' ? t('pick.allSizes') : t(`sensor.${f}`)}
+                {f === 'all' ? t('pick.allSizes') : (
+                  <>
+                    <SensorGlyph format={f} /> {t(`sensor.${f}`)}
+                  </>
+                )}
               </button>
             ))}
           </div>
@@ -143,6 +149,7 @@ export function GearPicker({ kind }: { kind: 'body' | 'lens' }) {
                 : [i.mount, t(`sensor.${i.format}`), ...(i.macro ? [t('gear.macro')] : [])];
               return (
                 <div key={i.id} className="list-item">
+                  <span className="lens-picture">{isBody(i) ? <CameraDrawing body={{ ...i, catalogId: i.id }} width={66} /> : <LensDrawing lens={{ ...i, name: gearName(i), catalogId: i.id }} width={78} />}</span>
                   <span className="list-main">
                     <span className="name">{i.name}</span>
                     <span className="meta">{sub.join(' · ')}</span>

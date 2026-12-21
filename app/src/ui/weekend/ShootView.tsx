@@ -7,7 +7,7 @@ import { getDb } from '../../data/db';
 import { choose, findSuggestion, getCurrentPlan, setPacked } from '../../data/planner';
 import { getGear, getProfile, listSpots } from '../../data/repositories';
 import { staysHome } from '../../engine/gear';
-import type { DayWindows, Gear, Profile, Shoot, Spot, Suggestion } from '../../engine/types';
+import type { Accessory, DayWindows, Gear, KitItem, Profile, Shoot, Spot, Suggestion } from '../../engine/types';
 import { coreWindow } from '../../engine/milkyWay';
 import { rainbowChances, rainStop, type RainbowChance, type RainStop } from '../../engine/rainbow';
 import { loadNowcast } from '../../data/nowcast';
@@ -17,7 +17,8 @@ import { Notice, PageHead, RatingBadge, Section, showToast } from '../components
 import { compassDir, dayName, dayShort, fmtTime, genreName, modeName, rating, shootName, shortDate, spotNote, suggestionTitle, windowName } from '../format';
 import { googleMapsUrl, swisstopoUrl } from '../geo';
 import { goBack, navigate } from '../router';
-import { MiniIcon } from '../miniIcons';
+import { CameraDrawing, LensDrawing } from '../gear/GearDrawing';
+import { ACCESSORY_ICON, MiniIcon } from '../miniIcons';
 import { SpotPicture } from '../scene/SpotPicture';
 import { ShareButton } from './ShareButton';
 import { cardReasons, pictureShoots } from './SuggestionCard';
@@ -365,6 +366,18 @@ function RainMoments({ shoot, dw, spot }: { shoot: Shoot; dw: DayWindows; spot: 
   );
 }
 
+/** Drawing of the camera or lens, symbol of the accessory. */
+function KitPicture({ item, gear }: { item: KitItem; gear: Gear }) {
+  if (item.kind === 'accessory') {
+    const icon = ACCESSORY_ICON[item.ref as Accessory];
+    return icon ? <MiniIcon name={icon} size={24} /> : null;
+  }
+  const body = item.kind === 'body' ? gear.bodies.find((b) => b.id === item.ref) : undefined;
+  if (body) return <CameraDrawing body={body} width={48} />;
+  const lens = gear.lenses.find((l) => l.id === item.ref);
+  return lens ? <LensDrawing lens={lens} width={56} /> : null;
+}
+
 function KitSection({ shoot, gear, packed, onToggle }: { shoot: Shoot; gear: Gear; packed: Set<string>; onToggle: (key: string) => void }) {
   if (shoot.kit.length === 0) {
     return (
@@ -382,6 +395,9 @@ function KitSection({ shoot, gear, packed, onToggle }: { shoot: Shoot; gear: Gea
           return (
             <label key={key} className="check kit-item">
               <input type="checkbox" checked={packed.has(key)} onChange={() => onToggle(key)} />
+              <span className="kit-picture">
+                <KitPicture item={k} gear={gear} />
+              </span>
               <span>
                 <strong>{k.kind === 'accessory' ? t(`acc.${k.ref}`) : k.name}</strong>
                 {k.why && <span className="muted"> · {tx(k.why)}</span>}

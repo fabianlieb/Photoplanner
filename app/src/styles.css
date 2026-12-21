@@ -2952,3 +2952,178 @@ input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ===========================================================================
+   Gear: brand logos and drawings
+   =========================================================================== */
+.brand-logo {
+  display: block;
+  flex: none;
+}
+.brand-text {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.brand-nikon {
+  display: inline-flex;
+  padding: 3px 5px;
+  background: #ffe100;
+}
+.gear-brand {
+  display: flex;
+  align-items: center;
+  min-height: 12px;
+}
+.card.gear-card {
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  border-color: var(--hair);
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gear-card .gear-brand {
+  min-height: 24px;
+}
+.gear-card .gear-drawing {
+  align-self: center;
+  max-width: 100%;
+}
+.gear-card strong {
+  font-size: 16px;
+  line-height: 1.2;
+}
+.gear-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.gear-spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.gear-drawing {
+  display: block;
+  flex: none;
+}
+.focal-row {
+  padding: 8px 0 10px;
+  gap: 8px;
+  color: var(--ink);
+}
+.lens-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lens-picture {
+  flex: none;
+  width: 84px;
+  display: flex;
+  justify-content: center;
+}
+.list-item .lens-picture {
+  width: 78px;
+}
+.lens-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.lens-text strong {
+  font-size: 14px;
+}
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.brand-tile {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px solid var(--hair);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.brand-tile svg {
+  max-width: 100%;
+}
+.brand-tile[aria-pressed='true'] {
+  border: 2px solid var(--ink);
+  background: var(--soft);
+}
+.chip-row .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.acc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.acc-tile {
+  min-height: 84px;
+  padding: 10px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1px solid var(--hair);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.acc-tile[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+.cover-row .swatch {
+  margin-right: 4px;
+}
+
+.gear-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--soft);
+}
+.gear-preview .gear-drawing {
+  align-self: center;
+}
+.kit-item {
+  align-items: center;
+}
+.kit-picture {
+  flex: none;
+  width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

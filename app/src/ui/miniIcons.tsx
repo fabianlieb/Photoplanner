@@ -1,7 +1,7 @@
 // Small line symbols (16 px) for weather, light, travel, gear and season, like the Weekendplanner's: no emojis,
 // stroke = currentColor. Each symbol is decorative next to its text; the text (or title) carries the meaning.
 import type { ReactNode } from 'react';
-import type { LightWindow } from '../engine/types';
+import type { Accessory, LightWindow } from '../engine/types';
 
 export type MiniIconName =
   | 'temp'
@@ -29,6 +29,12 @@ export type MiniIconName =
   | 'camera'
   | 'lens'
   | 'tripod'
+  | 'remote'
+  | 'polarizer'
+  | 'filter'
+  | 'headlamp'
+  | 'spikes'
+  | 'umbrella'
   | 'horns'
   | 'antlers'
   | 'bird'
@@ -159,6 +165,35 @@ const PATHS: Record<MiniIconName, ReactNode> = {
     </>
   ),
   tripod: <path d="M8 4h8v4H8zM12 8v4M12 12l-6 9M12 12l6 9M12 12v9" />,
+  remote: (
+    <>
+      <rect x="8.5" y="3" width="7" height="12" rx="3" />
+      <circle cx="12" cy="7" r="1.6" />
+      <path d="M12 15v2.5a3.5 3.5 0 0 0 7 0V15" />
+    </>
+  ),
+  polarizer: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M7 6.2v11.6M10.3 4v16M13.7 4v16M17 6.2v11.6" />
+    </>
+  ),
+  filter: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17M12 7.5h7M12 12h8.5M12 16.5h7" />
+    </>
+  ),
+  headlamp: (
+    <>
+      <path d="M3 9.5c4-3.5 14-3.5 18 0" />
+      <circle cx="12" cy="12.5" r="4.5" />
+      <circle cx="12" cy="12.5" r="1.6" />
+      <path d="M12 19.5v2M7 18.5l-1.5 1.5M17 18.5l1.5 1.5" />
+    </>
+  ),
+  spikes: <path d="M4 5h9l2 5 5 2.5V16H4zM5.5 16v3.5M9.5 16v3.5M13.5 16v3.5M17.5 16v3.5" />,
+  umbrella: <path d="M3 12.5a9 9 0 0 1 18 0zM12 12.5v6a2.2 2.2 0 0 1-4.4 0M12 3.5V2" />,
   // Ibex / chamois: two curved horns with ridges.
   horns: (
     <>
@@ -233,7 +268,7 @@ const PATHS: Record<MiniIconName, ReactNode> = {
     </>
   ),
   height: <path d="M2.5 20 9 9l3 5 2-3 5 9zM19.5 4v9M17 6.5 19.5 4 22 6.5" />,
-  star: <path d="M12 3.5l2.6 5.700 6.200.6-4.700 4.100 1.400 6.100L12 16.8 6.5 20l1.400-6.100-4.700-4.100 6.200-.6z" />,
+  star: <path d="M12 3.5l2.6 5.7 6.2.6-4.7 4.1 1.4 6.1L12 16.8 6.5 20l1.4-6.1-4.7-4.1 6.2-.6z" />,
   refresh: <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5V8h-4.5" />,
   dot: <circle cx="12" cy="12" r="2.5" />,
 };
@@ -257,6 +292,17 @@ export function MiniIcon({ name, size = 16, title }: { name: MiniIconName; size?
     </svg>
   );
 }
+
+export const ACCESSORY_ICON: Record<Accessory, MiniIconName> = {
+  tripod: 'tripod',
+  remote: 'remote',
+  polarizer: 'polarizer',
+  nd6: 'filter',
+  nd10: 'filter',
+  headlamp: 'headlamp',
+  microspikes: 'spikes',
+  rain_cover: 'umbrella',
+};
 
 export const WINDOW_ICON: Record<LightWindow, MiniIconName> = { sunrise: 'sunrise', day: 'day', sunset: 'sunset', night: 'night' };
 

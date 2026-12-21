@@ -8,6 +8,9 @@ import { SENSOR_FORMATS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Field, PageHead, showToast } from '../components';
 import { goBack, navigate } from '../router';
+import { brandOf } from '../../data/gearLook';
+import { BrandLogo } from './BrandLogo';
+import { CameraDrawing, LensDrawing } from './GearDrawing';
 
 interface Form {
   name: string;
@@ -115,11 +118,31 @@ export function GearEditor({ kind, id }: { kind: 'body' | 'lens'; id?: string })
   };
 
   const invalid = error ? 'true' : undefined;
+  // The drawing follows what is typed.
+  const catalogId = (kind === 'body' ? gear?.bodies : gear?.lenses)?.find((x) => x.id === id)?.catalogId;
+  const look = { name: form.name, mount: form.mount, ...(catalogId ? { catalogId } : {}) };
+  const brand = form.name.trim() ? brandOf(look) : undefined;
+  const min = num(form.minFocal);
+  const max = num(form.maxFocal) ?? min;
+  const f = num(form.maxAperture);
+  const optics = min && max && f ? { minFocal: min, maxFocal: max, maxAperture: f } : undefined;
+  const preview =
+    kind === 'body' ? (
+      form.name.trim() ? <CameraDrawing body={{ ...look, sensor: form.sensor, ...(form.compact ? { fixedLens: optics ?? { minFocal: 23, maxFocal: 23, maxAperture: 2 } } : {}) }} width={150} /> : null
+    ) : optics ? (
+      <LensDrawing lens={{ ...look, ...optics }} width={180} />
+    ) : null;
   return (
     <>
       <button type="button" className="back-link" onClick={() => goBack('gear')}>
         ‹ {t('gear.title')}
       </button>
+      {preview && (
+        <div className="gear-preview">
+          {brand && <BrandLogo brand={brand} height={18} />}
+          {preview}
+        </div>
+      )}
       <PageHead title={t(kind === 'body' ? 'gear.editBody' : 'gear.editLens')} />
       <Field label={t('gear.name')} htmlFor="g-name">
         <input id="g-name" className="input" value={form.name} aria-invalid={invalid && !form.name.trim() ? 'true' : undefined} onChange={(e) => set({ name: e.target.value })} />
