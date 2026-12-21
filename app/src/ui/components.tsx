@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { KP_ATTRIBUTION } from '../data/aurora';
 import { ATTRIBUTION, ATTRIBUTION_LICENSE } from '../data/openMeteo';
 import { t } from '../i18n';
 import type { Rating } from './format';
 import { RATING_SWATCH } from './format';
+import { navigate } from './router';
 
 export function PageHead({ overline, title, lead, action }: { overline?: string; title: string; lead?: ReactNode; action?: ReactNode }) {
   return (
@@ -99,7 +99,10 @@ export function Attribution() {
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
         {ATTRIBUTION_LICENSE}
       </a>
-      ) · Maps © swisstopo · {t('app.routing')} · {t('spots.osmAttribution')} · {KP_ATTRIBUTION} · {t('app.sketchData')}
+      ) · © swisstopo · © OpenStreetMap ·{' '}
+      <button type="button" className="link-quiet" onClick={() => navigate('sources')}>
+        {t('sources.all')}
+      </button>
     </footer>
   );
 }

@@ -11,7 +11,11 @@ import { ProfileView } from './profile/ProfileView';
 import { navigate, useRoute, type View } from './router';
 import { SpotEditor } from './spots/SpotEditor';
 import { SpotsView } from './spots/SpotsView';
+import { BackupView } from './profile/BackupView';
+import { SourcesView } from './profile/SourcesView';
+import { CheckView } from './weekend/CheckView';
 import { SettingsView } from './weekend/SettingsView';
+import { SharedView } from './weekend/SharedView';
 import { ShootView } from './weekend/ShootView';
 import { WeekendView } from './weekend/WeekendView';
 
@@ -19,11 +23,11 @@ import { WeekendView } from './weekend/WeekendView';
 const MapView = lazy(() => import('./map/MapView').then((m) => ({ default: m.MapView })));
 
 const TABS: { view: View; key: string; icon: ReactNode; matches: View[] }[] = [
-  { view: 'weekend', key: 'tab.weekend', icon: <WeekendIcon />, matches: ['weekend', 'settings', 'shoot'] },
+  { view: 'weekend', key: 'tab.weekend', icon: <WeekendIcon />, matches: ['weekend', 'settings', 'shoot', 'check'] },
   { view: 'map', key: 'tab.map', icon: <MapIcon />, matches: ['map'] },
   { view: 'spots', key: 'tab.spots', icon: <SpotIcon />, matches: ['spots', 'spot'] },
   { view: 'gear', key: 'tab.gear', icon: <GearIcon />, matches: ['gear', 'pick', 'body', 'lens'] },
-  { view: 'profile', key: 'tab.profile', icon: <ProfileIcon />, matches: ['profile'] },
+  { view: 'profile', key: 'tab.profile', icon: <ProfileIcon />, matches: ['profile', 'backup', 'sources'] },
 ];
 
 function isIosSafariTab(): boolean {
@@ -42,7 +46,8 @@ export function App() {
     const db = getDb();
     void Promise.all([getProfile(db), hasProfile(db)])
       .then(([profile, has]) => {
-        setLanguage(profile.language);
+        // Someone opening a shared link has no profile yet: their browser's language.
+        setLanguage(!has && route.view === 'shared' && navigator.language.startsWith('de') ? 'de' : profile.language);
         if (!has && route.view === 'weekend') navigate('profile', { welcome: '1' }, true);
       })
       .finally(() => setReady(true));
@@ -60,6 +65,18 @@ export function App() {
     case 'shoot':
       content = <ShootView key={p.id} id={p.id ?? ''} />;
       break;
+    case 'check':
+      content = <CheckView />;
+      break;
+    case 'shared':
+      content = <SharedView />;
+      break;
+    case 'backup':
+      content = <BackupView />;
+      break;
+    case 'sources':
+      content = <SourcesView />;
+      break;
     case 'map':
       content = (
         <Suspense fallback={<span className="small muted">{t('map.loading')}</span>}>
@@ -68,7 +85,7 @@ export function App() {
       );
       break;
     case 'spots':
-      content = <SpotsView tab={p.tab === 'mine' ? 'mine' : 'discover'} />;
+      content = <SpotsView tab={p.tab === 'picked' || p.tab === 'discover' ? p.tab : 'mine'} />;
       break;
     case 'spot':
       content = <SpotEditor key={p.id} id={p.id ?? ''} />;
@@ -93,7 +110,7 @@ export function App() {
   return (
     <>
       <main className="app">
-        {isIosSafariTab() && <Notice tone="warn">{t('app.safariHint')}</Notice>}
+        {isIosSafariTab() && route.view !== 'shared' && <Notice tone="warn">{t('app.safariHint')}</Notice>}
         {content}
         <Attribution />
       </main>

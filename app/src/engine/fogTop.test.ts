@@ -68,3 +68,15 @@ describe('fog sea with a known fog top', () => {
     expect(fogOutlook(spots, weather, date)).toBeUndefined();
   });
 });
+
+describe('fog outlook over several valleys', () => {
+  it('gives a range when the fog reaches different heights', () => {
+    const date = '2026-12-19';
+    const spots = ['uetliberg', 'hoernli'].map((id) => SEED_SPOTS.find((s) => s.id === id) as Spot);
+    const fog = (top: number) => ({ point: days(date, 1), valley: days(date, 1, { cloudLow: 100, cloudCover: 100, fogTop: top }) });
+    const f = fogOutlook(spots, { uetliberg: fog(650), hoernli: fog(1200) }, date)!;
+    expect(f).toMatchObject({ top: 650, topMax: 1200 });
+    expect(f.above.map((s) => s.id)).toEqual(['uetliberg']);
+    expect(f.inside.map((s) => s.id)).toEqual(['hoernli']);
+  });
+});

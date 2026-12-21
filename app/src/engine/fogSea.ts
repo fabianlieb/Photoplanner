@@ -73,8 +73,9 @@ export function fogSea(
 
 export interface FogOutlook {
   date: IsoDate;
-  /** Fog top in the morning, m a.s.l. (median over the valleys). */
+  /** Fog top in the morning, m a.s.l.: lowest and (if clearly different) highest over the valleys. */
   top: number;
+  topMax?: number;
   /** Fog-sea spots above and inside the fog (lowest first). */
   above: Pick<Spot, 'id' | 'name' | 'nameDe'>[];
   inside: Pick<Spot, 'id' | 'name' | 'nameDe'>[];
@@ -97,7 +98,9 @@ export function fogOutlook(spots: readonly Spot[], weather: Record<string, SpotW
     (s.point.elevation >= top ? above : inside).push(s);
   }
   if (tops.length === 0) return undefined;
-  const sorted = [...tops].sort((a, b) => a - b);
+  const low = Math.min(...tops);
+  const high = Math.max(...tops);
   const pick = (list: Spot[]) => list.sort((a, b) => a.point.elevation - b.point.elevation).map((s) => ({ id: s.id, name: s.name, ...(s.nameDe ? { nameDe: s.nameDe } : {}) }));
-  return { date, top: sorted[Math.floor(sorted.length / 2)]!, above: pick(above), inside: pick(inside) };
+  // One number would contradict the lists when the valleys differ («~1200 m, above: Uetliberg»).
+  return { date, top: low, ...(high - low >= 100 ? { topMax: high } : {}), above: pick(above), inside: pick(inside) };
 }

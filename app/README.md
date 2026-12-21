@@ -104,13 +104,21 @@ A curated set from open data, built by `node scripts/build-discover.mjs` into `p
 - Inputs: `node scripts/build-osm.mjs` (Overpass API) writes `scripts/data/osm-*.json` and `src/data/towns.json`. The monthly CI run refreshes both steps; on failure the committed files stay. © OpenStreetMap contributors (ODbL).
 - `node scripts/verify-spots.mjs` compares the start list with swisstopo place names and heights.
 
+### Evening check, spot radar, sharing, backup
+
+- **Evening check** (`src/engine/check.ts`, `src/data/check.ts`): from 16:00 on the eve until the light starts, opening the app scores the chosen plan again with weather at most 30 min old. «The plan holds» or «Better switch», with what changed (cloud 3 → 95 %) and the best alternative that day, if one is clearly better. Offline it says so instead of guessing. The calendar entry has a reminder at 18:00 the evening before. Plans are stored under the weekend's Saturday, so a Sunday plan is still there on Sunday.
+- **Spot radar** (`src/engine/radar.ts`): fog sea, rainbow, aurora, clearing after rain, sun or moon on the landmark or outstanding light (≥ 90 points) at watchlist spots in the next 7 days, on the weekend screen and under Spots → My spots. It looks when the app is opened – a web app without a server cannot send messages.
+- **Share link** (`src/data/share.ts`): the plan travels compressed in the URL fragment (`#s=…`, about 500 characters), which browsers do not send to the server. The start point, the times of leaving and coming home, notes, shot list and gear are left out. Recipients read it in their own language and can save the spot; pasted under Spots → My spots it opens inside the app. Links are validated strictly (size, types, ranges, known texts only).
+- **Backup** (`src/data/backup.ts`, Profile → Backup): profile, gear, weekend settings, own spots, marks on start-list spots and optionally the reference photos as one JSON file; restore by adding or replacing. A broken file changes nothing.
+- **Pictures** (`src/ui/scene`): each card shows your own reference photo of the spot, or a drawn scene made from the forecast (light window, fog sea, clouds, rain, snow, rainbow, aurora, moon, Milky Way) and what the spot is known for.
+
 ### Planning helpers
 
 - **What's in season** (`src/engine/season.ts`): ibex, chamois and red deer ruts, wintering waterbirds, bird migration, marmots, larch gold and autumn colours by elevation, crocus meadows, alpine flowers, fog-sea season, Christmas markets, Milky Way season, meteor showers. Shown on the weekend screen («In season», «Soon»); matching spots get a bonus and the season as first reason. Dates are approximate Swiss timing.
 - **Milky Way** (`milkyWay.ts`): galactic core position from its sky coordinates and the sidereal time; up above 5° in the dark (it culminates at ~14° in Switzerland, so a free southern horizon matters). Astro bonus and times in the reason; shoot plan with times, highest point and a compass.
 - **Aurora** (`aurora.ts`): NOAA SWPC Kp forecast (cached 3 h). From Kp 6 the aurora can be photographed low in the north, from Kp 7 it may be visible. Alert card on the weekend screen; astro bonus on a clear night. No push notifications (a PWA cannot run in the background on iOS).
 - **Rainbow and rain stop** (`rainbow.ts`): rain and sunshine in the same hour with the sun 1–40° high → rainbow opposite the sun; rain that stops in or before the window and stays dry for 90 min → clearing (landscape) or wet streets (street). The shoot plan refines it with Open-Meteo's real 15-minute forecast (ICON-D2, ~48 h ahead).
-- **Fog top** (`fogTop.ts`): humidity and cloud cover on the 1000–800 hPa levels (Open-Meteo best match, one extra request for the valley points) give the top of the fog / stratus layer, ±100 m. A summit inside the layer gets no fog sea; weekend line «Sunday morning: fog top ~950 m · above: Hörnli · inside: Uetliberg».
+- **Fog top** (`fogTop.ts`): humidity and cloud cover on the 1000–800 hPa levels (Open-Meteo best match, one extra request for the valley points) give the top of the fog / stratus layer, ±100 m. A summit inside the layer gets no fog sea; weekend line «Sunday morning: fog top ~950 m · above: Hörnli · inside: Uetliberg» (a range when the valleys differ).
 - **Sun and moon behind a landmark** (`alignment.ts`): per spot a peak or tower from swisstopo; dates of the next 12 months when the sun or a full moon rises or sets on it (earth curvature and refraction included), and a bonus when it happens in a planned window.
 - **Shot list and reference photos** per spot: composition notes to tick off and pictures from the camera roll (shrunk to 1600 px, stored only on the phone).
 
@@ -133,6 +141,8 @@ app/
 │  │  ├─ conditions.ts   condition score per genre
 │  │  ├─ fogSea.ts       fog sea heuristic (from the Weekendplanner) + weekend fog outlook
 │  │  ├─ fogTop.ts       fog top from the pressure-level profile
+│  │  ├─ check.ts        evening / morning check of the chosen plan
+│  │  ├─ radar.ts        spot radar for the watchlist
 │  │  ├─ season.ts       what's in season
 │  │  ├─ milkyWay.ts     galactic core position
 │  │  ├─ aurora.ts       Kp forecast → aurora chance
@@ -161,7 +171,7 @@ app/
 
 ## Known limits (next steps)
 
-- **Evening check, Sunday feedback, logbook, spot radar** are not built yet (next release, as in the Weekendplanner).
+- **Feedback after a shoot, logbook and learning from it** are not built yet.
 - **Travel times:** real times from OSRM (car, × 1.1 + 10 min for traffic and parking) and the Swiss timetable (transport.opendata.ch: walk to the stop, fastest Saturday connection, walk on); cached on the device, estimate from the air distance when offline. Only the start point rounded to ~1 km is sent.
 - **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback. The fog top, rainbow and alignment bonuses are not calibrated yet.
 - **Spots to discover:** photos are counted only for the 400 most promising of the 1,070 OSM viewpoints (Wikimedia Commons allows about one request every few seconds); the cache in `scripts/data` lets later runs count more.

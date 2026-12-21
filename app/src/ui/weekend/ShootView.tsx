@@ -16,7 +16,11 @@ import { t, tx, useLanguage } from '../../i18n';
 import { Notice, PageHead, RatingBadge, Section, showToast } from '../components';
 import { compassDir, dayName, dayShort, fmtTime, genreName, modeName, rating, shootName, shortDate, spotNote, suggestionTitle, windowName } from '../format';
 import { googleMapsUrl, swisstopoUrl } from '../geo';
-import { goBack } from '../router';
+import { goBack, navigate } from '../router';
+import { MiniIcon } from '../miniIcons';
+import { SpotPicture } from '../scene/SpotPicture';
+import { ShareButton } from './ShareButton';
+import { cardReasons, pictureShoots } from './SuggestionCard';
 import { CalendarButton } from './CalendarButton';
 import { TransitSection, transitTimes, useTransitConnections } from './TransitSection';
 import { SpotShots } from '../spots/SpotShots';
@@ -100,48 +104,8 @@ export function ShootView({ id }: { id: string }) {
   // By train: leave and back home follow the actual connections.
   const byTrain = transitTimes(s, transit.data);
 
-  return (
+  const schedule = (
     <>
-      {back}
-      <PageHead overline={overlineText} title={suggestionTitle(s)} lead={lead} />
-      <div className="row-wrap">
-        <RatingBadge rating={rating(s.conditionScore)} />
-        {s.isNew && <span className="tag">{t('weekend.new')}</span>}
-        {isChosen && <span className="tag chosen">{t('shoot.chosen')}</span>}
-      </div>
-
-      {s.shoots.map((sh, i) => {
-        const spot = d.spots.get(sh.spotId);
-        const dw = spot ? computeDayWindows(sh.date, spot.point, d.profile.nightUntil) : undefined;
-        return (
-          <div key={`${sh.spotId}-${sh.date}-${sh.window}`} className="stack">
-            {s.kind === 'twoDay' && (
-              <span className="overline">
-                {t('shoot.part', { n: i + 1 })} · {genreName(sh.genre)} · {dayName(sh.day)} · {windowName(sh.window)} · {shootName(sh)}
-              </span>
-            )}
-            <p className="why">{sh.conditions.reasons.map(tx).join(' ')}</p>
-            <FactChips facts={sh.conditions.facts} genre={sh.genre} large />
-            {dw && <LightSection shoot={sh} dw={dw} />}
-            {dw && spot && sh.genre === 'astro' && <MilkyWaySection shoot={sh} dw={dw} spot={spot} />}
-            {dw && spot && (sh.genre === 'landscape' || sh.genre === 'street') && sh.window !== 'night' && <RainMoments shoot={sh} dw={dw} spot={spot} />}
-            <KitSection shoot={sh} gear={d.gear} packed={packed} onToggle={togglePacked} />
-            {sh.settings.length > 0 && (
-              <Section title={t('shoot.settings')}>
-                {sh.settings.map((st, j) => (
-                  <span key={j} className="setting-line">
-                    {st.focal} mm · f/{st.aperture} · ISO {st.iso} · {st.shutter === 'bracket' ? tx({ key: 'set.bracket' }) : st.shutter === 'auto' ? 'auto' : st.shutter}
-                    {st.extra && st.shutter !== 'bracket' ? <span className="muted"> · {tx(st.extra)}</span> : null}
-                  </span>
-                ))}
-              </Section>
-            )}
-            {spot && spotNote(spot) && <span className="small muted">{spotNote(spot)}</span>}
-            {spot && <SpotShots spot={spot} onChange={(next) => setD({ ...d, spots: new Map(d.spots).set(next.id, next) })} />}
-          </div>
-        );
-      })}
-
       <TransitSection s={s} data={transit.data} loading={transit.loading} />
 
       <Section title={t('shoot.schedule')}>
@@ -157,24 +121,76 @@ export function ShootView({ id }: { id: string }) {
           ))}
         </ol>
       </Section>
+    </>
+  );
 
-      <div className="stack-sm">
-        <button type="button" className={isChosen ? 'btn btn-block' : 'btn btn-dark btn-block'} onClick={toggleChosen}>
-          {isChosen ? t('shoot.unchoose') : t('shoot.choose')}
+  return (
+    <>
+      {back}
+      <SpotPicture shoots={pictureShoots(s)} spots={d.spots} className="hero hero-page">
+        <span className="hero-chip hero-rating">
+          <RatingBadge rating={rating(s.conditionScore)} />
+        </span>
+      </SpotPicture>
+      <PageHead overline={overlineText} title={suggestionTitle(s)} lead={lead} />
+      <div className="plan-actions">
+        <button type="button" className={isChosen ? 'btn grow btn-chosen' : 'btn btn-primary grow'} aria-pressed={isChosen} onClick={toggleChosen}>
+          {isChosen ? t('shoot.chosen') : t('shoot.choose')}
         </button>
+        <CalendarButton s={s} spot={firstSpot} {...(byTrain.leave !== undefined ? { leave: byTrain.leave } : {})} {...(byTrain.home !== undefined ? { home: byTrain.home } : {})} />
+        <ShareButton s={s} spots={d.spots} at={plan.weather?.fetchedAt ?? plan.createdAt} />
         {navTarget && (
-          <div className="grid-3">
-            <CalendarButton s={s} spot={firstSpot} {...(byTrain.leave !== undefined ? { leave: byTrain.leave } : {})} {...(byTrain.home !== undefined ? { home: byTrain.home } : {})} />
-            <a className="btn" href={googleMapsUrl(navTarget, s.travel.mode)} target="_blank" rel="noreferrer">
-              {t('shoot.navigation')}
-            </a>
-            <a className="btn" href={swisstopoUrl(firstSpot?.point ?? navTarget)} target="_blank" rel="noreferrer">
-              swisstopo
-            </a>
-          </div>
+          <a className="btn btn-icon" href={googleMapsUrl(navTarget, s.travel.mode)} target="_blank" rel="noreferrer" aria-label={t('shoot.navigation')} title={t('shoot.navigation')}>
+            <MiniIcon name="navigate" size={20} />
+          </a>
         )}
       </div>
-      <span className="tiny muted">{t('shoot.attribution')}</span>
+
+      {s.shoots.map((sh, i) => {
+        const spot = d.spots.get(sh.spotId);
+        const dw = spot ? computeDayWindows(sh.date, spot.point, d.profile.nightUntil) : undefined;
+        return (
+          <div key={`${sh.spotId}-${sh.date}-${sh.window}`} className="stack">
+            {s.kind === 'twoDay' && (
+              <span className="overline">
+                {t('shoot.part', { n: i + 1 })} · {genreName(sh.genre)} · {dayName(sh.day)} · {windowName(sh.window)} · {shootName(sh)}
+              </span>
+            )}
+            <p className="why">{cardReasons(sh, 3).map(tx).join(' ')}</p>
+            <FactChips facts={sh.conditions.facts} genre={sh.genre} large />
+            {dw && <LightSection shoot={sh} dw={dw} />}
+            {dw && spot && sh.genre === 'astro' && <MilkyWaySection shoot={sh} dw={dw} spot={spot} />}
+            {dw && spot && (sh.genre === 'landscape' || sh.genre === 'street') && sh.window !== 'night' && <RainMoments shoot={sh} dw={dw} spot={spot} />}
+            {i === s.shoots.length - 1 && schedule}
+            <KitSection shoot={sh} gear={d.gear} packed={packed} onToggle={togglePacked} />
+            {sh.settings.length > 0 && (
+              <Section title={t('shoot.settings')}>
+                {sh.settings.map((st, j) => (
+                  <span key={j} className="setting-line">
+                    {st.focal} mm · f/{st.aperture} · ISO {st.iso} · {st.shutter === 'bracket' ? tx({ key: 'set.bracket' }) : st.shutter === 'auto' ? 'auto' : st.shutter}
+                    {st.extra && st.shutter !== 'bracket' ? <span className="muted"> · {tx(st.extra)}</span> : null}
+                  </span>
+                ))}
+              </Section>
+            )}
+            {spot && (
+              <Section title={t('shoot.aboutSpot')}>
+                {spotNote(spot) && <span className="small">{spotNote(spot)}</span>}
+                <div className="row-wrap">
+                  <a className="btn" href={swisstopoUrl(spot.point)} target="_blank" rel="noreferrer">
+                    <MiniIcon name="map" size={18} /> swisstopo
+                  </a>
+                  <button type="button" className="btn" onClick={() => navigate('spot', { id: spot.id })}>
+                    <MiniIcon name="pin" size={18} /> {t('shoot.openSpot')}
+                  </button>
+                </div>
+              </Section>
+            )}
+            {spot && <SpotShots spot={spot} onChange={(next) => setD({ ...d, spots: new Map(d.spots).set(next.id, next) })} />}
+          </div>
+        );
+      })}
+
     </>
   );
 }

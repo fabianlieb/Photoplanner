@@ -46,10 +46,12 @@ export interface PlanContext {
   now?: { date: IsoDate; minutes: Minutes };
   /** Kp forecast for the aurora check. */
   kp?: readonly KpEntry[];
+  /** Checking a chosen plan again: settings and limits (genres, windows, travel, walk) no longer matter. */
+  recheck?: boolean;
 }
 
 /** A shoot that passed all filters, before selection. */
-interface Option {
+export interface Option {
   id: string;
   spot: Spot;
   shoot: Shoot;
@@ -90,19 +92,35 @@ export function fitScore(spot: Spot, genre: Genre, travel: number, ctx: Pick<Pla
 
 const combine = (condition: number, fit: number) => THRESHOLDS.scoring.conditionWeight * condition + THRESHOLDS.scoring.fitWeight * fit;
 
-export function suggest(ctx: PlanContext): PlanResult {
+const canStayOvernight = ({ input, days }: Pick<PlanContext, 'input' | 'days'>) =>
+  input.allowOvernight && !!days.sat && !!days.sun && input.windows.sat.length > 0 && input.windows.sun.length > 0;
+
+export const optionId = (o: { spotId: string; genre: Genre; date: IsoDate; window: LightWindow }) => `${o.spotId}|${o.genre}|${o.date}|${o.window}`;
+
+export interface Evaluation {
+  options: Option[];
+  excluded: Partial<Record<ExclusionReason, number>>;
+  /** Why a single shoot was dropped, by `optionId` (only reasons that depend on the day or window). */
+  dropped: Map<string, ExclusionReason>;
+}
+
+/** Steps 1–3: every shoot that passes the filters, with its conditions and score. */
+export function evaluate(ctx: PlanContext): Evaluation {
   const { input, profile, gear, spots, weather, days, startPoint } = ctx;
   const excluded: Partial<Record<ExclusionReason, number>> = {};
-  const drop = (r: ExclusionReason) => {
+  const dropped = new Map<string, ExclusionReason>();
+  const drop = (r: ExclusionReason, id?: string) => {
     excluded[r] = (excluded[r] ?? 0) + 1;
+    if (id) dropped.set(id, r);
   };
   // By train not before the first connections.
-  const departFrom = { earliestStart: earliestDeparture(profile.earliestStart, input.travelMode) };
-  const twoDayPossible = input.allowOvernight && !!days.sat && !!days.sun && input.windows.sat.length > 0 && input.windows.sun.length > 0;
+  const departFrom = { earliestStart: ctx.recheck ? -1440 : earliestDeparture(profile.earliestStart, input.travelMode) };
+  const twoDayPossible = canStayOvernight(ctx);
+  const limits = !ctx.recheck;
   const options: Option[] = [];
 
   for (const spot of spots) {
-    if (spot.hidden) {
+    if (limits && spot.hidden) {
       drop('hidden');
       continue;
     }
@@ -110,11 +128,11 @@ export function suggest(ctx: PlanContext): PlanResult {
     for (const genre of Object.keys(spot.genres) as Genre[]) {
       const g = spot.genres[genre];
       if (!g) continue;
-      if (!profile.genres[genre].enabled) {
+      if (limits && !profile.genres[genre].enabled) {
         drop('genreOff');
         continue;
       }
-      if (input.focus && input.focus !== genre) {
+      if (limits && input.focus && input.focus !== genre) {
         drop('focus');
         continue;
       }
@@ -123,12 +141,12 @@ export function suggest(ctx: PlanContext): PlanResult {
         drop(gearOut);
         continue;
       }
-      if (spot.walkMinutes > profile.maxWalkMinutes) {
+      if (limits && spot.walkMinutes > profile.maxWalkMinutes) {
         drop('walk');
         continue;
       }
       const overnightOnly = travel.minutes > maxTravelMinutes(input) && travel.minutes <= maxTravelMinutes(input, true);
-      if (travel.minutes > maxTravelMinutes(input, twoDayPossible)) {
+      if (limits && travel.minutes > maxTravelMinutes(input, twoDayPossible)) {
         drop('travel');
         continue;
       }
@@ -141,27 +159,28 @@ export function suggest(ctx: PlanContext): PlanResult {
         }
         const dw = computeDayWindows(date, spot.point, profile.nightUntil);
         for (const window of g.windows) {
-          if (!input.windows[day].includes(window)) {
-            drop('windowNotTicked');
+          const id = optionId({ spotId: spot.id, genre, date, window });
+          if (limits && !input.windows[day].includes(window)) {
+            drop('windowNotTicked', id);
             continue;
           }
           const timing = planTiming(spot, dw, window, genre, travel.minutes, departFrom);
           if (typeof timing === 'string') {
-            drop(timing);
+            drop(timing, id);
             continue;
           }
           if (ctx.now && ctx.now.date === date && timing.departure < ctx.now.minutes + THRESHOLDS.time.readyMinutes) {
-            drop('past');
+            drop('past', id);
             continue;
           }
           const w = weather[spot.id];
           const cond = w ? conditions({ genre, window, date, dw, spot, weather: w, ...(ctx.kp ? { kp: ctx.kp } : {}) }) : undefined;
           if (!cond) {
-            drop('noWeather');
+            drop('noWeather', id);
             continue;
           }
-          if (cond.score < THRESHOLDS.scoring.minConditionScore) {
-            drop('weakConditions');
+          if (limits && cond.score < THRESHOLDS.scoring.minConditionScore) {
+            drop('weakConditions', id);
             continue;
           }
           const kit = kitFor(gear, { genre, window, spot, month: Number(date.slice(5, 7)) });
@@ -183,12 +202,19 @@ export function suggest(ctx: PlanContext): PlanResult {
             settings: kit.settings,
             ...(window === 'sunrise' ? { sunAzimuth: Math.round(dw.astro.sunriseAzimuth) } : window === 'sunset' ? { sunAzimuth: Math.round(dw.astro.sunsetAzimuth) } : {}),
           };
-          options.push({ id: `${spot.id}|${genre}|${date}|${window}`, spot, shoot, dw, travel, timing, fit, score: combine(cond.score, fit) + (season?.bonus ?? 0), overnightOnly });
+          options.push({ id, spot, shoot, dw, travel, timing, fit, score: combine(cond.score, fit) + (season?.bonus ?? 0), overnightOnly });
         }
       }
     }
   }
 
+  return { options, excluded, dropped };
+}
+
+export function suggest(ctx: PlanContext): PlanResult {
+  const { profile, days, startPoint } = ctx;
+  const { options, excluded } = evaluate(ctx);
+  const twoDayPossible = canStayOvernight(ctx);
   const singles = options.filter((o) => !o.overnightOnly).sort((a, b) => b.score - a.score);
   const picked = selectDiverse(singles);
   const suggestions: Suggestion[] = picked.map(toSingle);
@@ -243,7 +269,7 @@ function selectDiverse(sorted: Option[]): Option[] {
   return picked;
 }
 
-function toSingle(o: Option): Suggestion {
+export function toSingle(o: Option): Suggestion {
   return {
     id: o.id,
     kind: 'single',

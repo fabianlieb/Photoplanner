@@ -43,6 +43,16 @@ export type MiniIconName =
   | 'rainbow'
   | 'mountain'
   | 'check'
+  | 'warn'
+  | 'share'
+  | 'navigate'
+  | 'map'
+  | 'walk'
+  | 'lift'
+  | 'radar'
+  | 'height'
+  | 'star'
+  | 'refresh'
   | 'dot';
 
 const PATHS: Record<MiniIconName, ReactNode> = {
@@ -199,6 +209,32 @@ const PATHS: Record<MiniIconName, ReactNode> = {
   rainbow: <path d="M3 18a9 9 0 0 1 18 0M6.5 18a5.5 5.5 0 0 1 11 0M10 18a2 2 0 0 1 4 0" />,
   mountain: <path d="M2.5 20 9.5 8l3.5 5 2.5-3.5 6 10.5z" />,
   check: <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />,
+  warn: <path d="M12 4 21 19.5H3zM12 10v4.5M12 17v.01" />,
+  share: <path d="M12 15V3.5M8 7l4-3.5L16 7M6.5 11H5v9.5h14V11h-1.5" />,
+  navigate: <path d="M20.5 3.5 3.5 10.5l7.5 2.5 2.5 7.5z" />,
+  map: <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20" />,
+  walk: (
+    <>
+      <circle cx="13" cy="4.5" r="1.8" />
+      <path d="M12.5 8.5 11 14l3.5 3 1 4.5M11 14l-1.5 3.5L6.5 21M12.5 8.5 8.5 11v3M12.5 8.5l2.5 3 3 1" />
+    </>
+  ),
+  lift: (
+    <>
+      <path d="M2.5 5 21.5 3M12 4v5" />
+      <rect x="7" y="9" width="10" height="10" rx="1.5" />
+      <path d="M7 13h10" />
+    </>
+  ),
+  radar: (
+    <>
+      <path d="M12 12 18 5.5M12 3.5a8.5 8.5 0 1 0 8.5 8.5M12 7.5a4.5 4.5 0 1 0 4.5 4.5" />
+      <circle cx="12" cy="12" r="1" />
+    </>
+  ),
+  height: <path d="M2.5 20 9 9l3 5 2-3 5 9zM19.5 4v9M17 6.5 19.5 4 22 6.5" />,
+  star: <path d="M12 3.5l2.6 5.700 6.200.6-4.700 4.100 1.400 6.100L12 16.8 6.5 20l1.400-6.100-4.700-4.100 6.200-.6z" />,
+  refresh: <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5V8h-4.5" />,
   dot: <circle cx="12" cy="12" r="2.5" />,
 };
 

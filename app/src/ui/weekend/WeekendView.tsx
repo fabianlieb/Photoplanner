@@ -1,11 +1,17 @@
-// Home: the weekend's suggestions. Recomputes when the plan is stale (older than 3 h or settings changed).
+// Home: your plan with its check, the spot radar and the weekend's suggestions. Recomputes when the plan is stale
+// (older than 3 h, a new day or settings changed); from the eve on the check of the chosen plan runs by itself.
 
 import { useEffect, useState } from 'react';
 import type { WeekendPlan } from '../../data/db';
 import { getDb } from '../../data/db';
 import { NoStartPointError, computePlan, currentWeekend, getCurrentPlan, planIsStale } from '../../data/planner';
-import { getGear, getInput, getProfile } from '../../data/repositories';
-import type { Gear, Profile, WeekendInput } from '../../engine/types';
+import { checkIsDue, runCheck } from '../../data/check';
+import { runRadar } from '../../data/radar';
+import { getGear, getInput, getProfile, listSpots } from '../../data/repositories';
+import { isOver } from '../../engine/check';
+import type { RadarHit } from '../../engine/radar';
+import { zurichMinutes, zurichToday } from '../../engine/util';
+import type { Gear, Profile, Spot, WeekendInput } from '../../engine/types';
 import { DAY_KEYS, LIGHT_WINDOWS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Notice, PageHead } from '../components';
@@ -15,14 +21,19 @@ import { currentPosition } from '../location';
 import { navigate } from '../router';
 import { AuroraAlert } from './AuroraAlert';
 import { FogLine } from './FogLine';
+import { PlanCard } from './PlanCard';
+import { RadarList } from './RadarList';
 import { SeasonLine } from './SeasonLine';
-import { SuggestionCard } from './SuggestionCard';
+import { SuggestionCard, SuggestionRow } from './SuggestionCard';
+
+const NO_SPOTS: ReadonlyMap<string, Spot> = new Map();
 
 interface State {
   plan?: WeekendPlan;
   input?: WeekendInput;
   profile?: Profile;
   gear?: Gear;
+  spots?: ReadonlyMap<string, Spot>;
   busy: boolean;
   error?: string;
 }
@@ -30,22 +41,40 @@ interface State {
 export function WeekendView({ refresh }: { refresh: boolean }) {
   useLanguage();
   const [s, setS] = useState<State>({ busy: true });
+  const [hits, setHits] = useState<RadarHit[]>([]);
+  const [checking, setChecking] = useState(false);
+
+  /** After the plan: the check, if it is time for one, and the radar for the watchlist. Both are extras – no error. */
+  const extras = async (plan: WeekendPlan | undefined) => {
+    const db = getDb();
+    if (checkIsDue(plan)) {
+      setChecking(true);
+      const o = await runCheck(db).catch(() => undefined);
+      setChecking(false);
+      if (o?.status === 'checked') setS((x) => ({ ...x, plan: o.plan }));
+    }
+    const r = await runRadar(db).catch(() => undefined);
+    if (r) setHits(r.hits);
+  };
 
   const run = async (force: boolean) => {
     const db = getDb();
-    const [profile, input, gear, current] = await Promise.all([getProfile(db), getInput(db), getGear(db), getCurrentPlan(db)]);
-    setS({ plan: current, input, profile, gear, busy: true });
+    const [profile, input, gear, current, list] = await Promise.all([getProfile(db), getInput(db), getGear(db), getCurrentPlan(db), listSpots(db)]);
+    const base = { input, profile, gear, spots: new Map(list.map((x) => [x.id, x])) };
+    setS({ ...base, plan: current, busy: true });
     if (!force && !planIsStale(current, input)) {
-      setS({ plan: current, input, profile, gear, busy: false });
+      setS({ ...base, plan: current, busy: false });
+      void extras(current);
       return;
     }
     try {
       const here = input.startPointId === 'here' ? await currentPosition() : undefined;
       const plan = await computePlan(db, { force, ...(here ? { here } : {}) });
-      setS({ plan, input, profile, gear, busy: false });
+      setS({ ...base, plan, busy: false });
+      void extras(plan);
     } catch (e) {
       const error = e instanceof NoStartPointError ? t('weekend.noStart') : e instanceof Error ? e.message : String(e);
-      setS({ plan: current, input, profile, gear, busy: false, error });
+      setS({ ...base, plan: current, busy: false, error });
     }
   };
 
@@ -54,8 +83,15 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
   }, []);
 
   const { plan, input, profile, gear } = s;
-  const days = currentWeekend();
+  const spots = s.spots ?? NO_SPOTS;
   const result = plan?.result;
+  const now = new Date();
+  const chosen = plan?.chosen && !isOver(plan.chosen, zurichToday(now), zurichMinutes(now, zurichToday(now))) ? plan.chosen : undefined;
+  // What is suggested anyway needs no alert.
+  const planned = new Set([...(result?.suggestions ?? []), ...(chosen ? [chosen] : [])].flatMap((x) => x.shoots.map((sh) => `${sh.spotId}|${sh.date}`)));
+  // «new» only says something once some spots have been shot.
+  const markNew = [...spots.values()].some((x) => (x.shotCount ?? 0) > 0);
+  const days = currentWeekend();
   const noGear = gear && gear.bodies.length === 0;
   const startName = input?.startPointId === 'here' ? t('settings.here') : (profile?.startPoints.find((p) => p.id === input?.startPointId)?.name ?? '');
   const lead = result
@@ -98,9 +134,6 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
       )}
 
       {profile && <AuroraAlert days={days} profile={profile} {...(input?.startPointId ? { startPointId: input.startPointId } : {})} />}
-      {(days.sat ?? days.sun) && <SeasonLine date={(days.sat ?? days.sun) as string} />}
-      {plan?.fog && plan.fog.length > 0 && <FogLine fog={plan.fog} days={days} />}
-
       {noGear && (
         <Notice tone="warn">
           <button type="button" className="link-quiet" onClick={() => navigate('gear')}>
@@ -112,20 +145,35 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
       {plan?.weather?.error && <Notice tone="warn">{t(plan.weather.fromStaleCache ? 'weekend.weatherStale' : 'weekend.weatherError', { error: plan.weather.error })}</Notice>}
       {s.busy && <span className="small muted" role="status">{t('weekend.computing')}</span>}
 
-      {plan?.chosen && (
-        <div className="stack-sm">
-          <span className="section-title">{t('weekend.yourPlan')}</span>
-          <SuggestionCard s={plan.chosen} prefix={t('weekend.yourPlan')} variant="chosen" />
-        </div>
+      {plan && chosen && <PlanCard plan={plan} chosen={chosen} spots={spots} checking={checking} />}
+      <RadarList hits={hits.filter((h) => !planned.has(`${h.spotId}|${h.date}`))} />
+
+      {result && chosen && (
+        <details className="others">
+          <summary>{t('weekend.others')}</summary>
+          <div className="sg-rows">
+            {[...result.suggestions, ...(result.planB ? [result.planB] : [])]
+              .filter((x) => x.id !== chosen.id)
+              .map((x) => (
+                <SuggestionRow key={x.id} s={x} spots={spots} {...(x === result.planB ? { note: t('weekend.planB') } : {})} />
+              ))}
+          </div>
+        </details>
       )}
-
-      {result?.suggestions.map((sg, i) => <SuggestionCard key={sg.id} s={sg} prefix={String(i + 1)} />)}
-
-      {result?.planB && (
-        <div className="stack-sm">
-          <SuggestionCard s={result.planB} prefix={t('weekend.planB')} variant="planB" />
-          <span className="tiny muted">{t('weekend.planBHint')}</span>
-        </div>
+      {result && !chosen && (
+        <>
+          {result.suggestions.map((x, i) => (
+            <SuggestionCard key={x.id} s={x} spots={spots} n={i + 1} markNew={markNew} />
+          ))}
+          {result.planB && (
+            <div className="stack-sm">
+              <span className="info-head">
+                {t('weekend.planB')} · {t('weekend.planBHint')}
+              </span>
+              <SuggestionRow s={result.planB} spots={spots} />
+            </div>
+          )}
+        </>
       )}
 
       {result && result.suggestions.length === 0 && !s.busy && (
@@ -136,8 +184,11 @@ export function WeekendView({ refresh }: { refresh: boolean }) {
         </Notice>
       )}
 
+      {(days.sat ?? days.sun) && <SeasonLine date={(days.sat ?? days.sun) as string} />}
+      {plan?.fog && plan.fog.length > 0 && <FogLine fog={plan.fog} days={days} />}
+
       <button type="button" className="btn" disabled={s.busy} onClick={() => void run(true)}>
-        {t('weekend.refresh')}
+        <MiniIcon name="refresh" size={18} /> {t('weekend.refresh')}
       </button>
     </>
   );

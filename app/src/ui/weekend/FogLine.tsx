@@ -6,7 +6,7 @@ import { t } from '../../i18n';
 import { dayName, shortDate, spotName } from '../format';
 import { MiniIcon } from '../miniIcons';
 
-const names = (list: FogOutlook['above']) => list.slice(0, 3).map(spotName).join(', ') + (list.length > 3 ? ' …' : '');
+const names = (list: FogOutlook['above']) => list.slice(0, 3).map((s) => spotName(s).split(',')[0]).join(', ') + (list.length > 3 ? ' …' : '');
 
 export function FogLine({ fog, days }: { fog: FogOutlook[]; days: Partial<Record<DayKey, IsoDate>> }) {
   const day = (d: IsoDate) => {
@@ -19,7 +19,7 @@ export function FogLine({ fog, days }: { fog: FogOutlook[]; days: Partial<Record
         <span key={f.date} className="small icon-line">
           <MiniIcon name="fogTop" size={18} />
           <span>
-            <strong>{t('fogTop.line', { day: day(f.date), top: f.top })}</strong>
+            <strong>{t('fogTop.line', { day: day(f.date), top: f.topMax ? `${f.top}–${f.topMax}` : f.top })}</strong>
             {f.above.length > 0 && (
               <>
                 <br />

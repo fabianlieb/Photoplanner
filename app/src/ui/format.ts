@@ -3,7 +3,8 @@
 import type { MiniIconName } from './miniIcons';
 import type { ConditionFacts, DayKey, ExclusionReason, Genre, IsoDate, LightWindow, Shoot, Spot, Suggestion, TravelMode, WeekendInput } from '../engine/types';
 import { DAY_KEYS } from '../engine/types';
-import { formatTime } from '../engine/util';
+import type { ChangedFact, FactChange } from '../engine/check';
+import { formatTime, zurichToday } from '../engine/util';
 import { getLanguage, locale, t } from '../i18n';
 
 export const fmtTime = formatTime;
@@ -150,6 +151,37 @@ export function durationShort(min: number): string {
   const m = Math.round(min);
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
 }
+
+/** «18:05» of an instant, Zurich time; with the weekday when it was not today. */
+export function clock(iso: string): string {
+  const d = new Date(iso);
+  const time = new Intl.DateTimeFormat('de-CH', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' }).format(d);
+  return zurichToday(d) === zurichToday() ? time : `${new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'Europe/Zurich' }).format(d)} ${time}`;
+}
+
+/** «Wed» / «Mi» for a date. */
+export function weekdayShort(d: IsoDate): string {
+  return new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(utcDate(d)).replace('.', '');
+}
+
+/** «1.4 MB» */
+export const fileSize = (bytes: number): string => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
+
+const CHANGE: Record<ChangedFact, { icon: MiniIconName; unit: string }> = {
+  cloud: { icon: 'cloud', unit: '%' },
+  lowCloud: { icon: 'cloudLow', unit: '%' },
+  precip: { icon: 'rain', unit: 'mm' },
+  wind: { icon: 'wind', unit: 'km/h' },
+  fogSea: { icon: 'fog', unit: '%' },
+};
+export const changeIcon = (c: FactChange): MiniIconName => CHANGE[c.fact].icon;
+export const changeLabel = (c: FactChange): string => t(`check.fact.${c.fact}`);
+export const changeValues = (c: FactChange): [string, string] => [`${c.from} ${CHANGE[c.fact].unit}`, `${c.to} ${CHANGE[c.fact].unit}`];
+/** «cloud 20 → 85 %» */
+export const changeText = (c: FactChange): string => {
+  const label = getLanguage() === 'de' ? changeLabel(c) : changeLabel(c).toLowerCase(); // German nouns keep their capital
+  return `${label} ${c.from}\u00a0→\u00a0${c.to}\u00a0${CHANGE[c.fact].unit}`;
+};
 
 /** Overline of a suggestion card: «1 · Landscape · Sat · Sunrise» or «2 · Two days · Sat sunset + Sun sunrise». */
 export function overline(s: Suggestion, prefix: string): string {

@@ -9,14 +9,15 @@ import { openCalendarFile, shareCalendarFile } from '../files';
 import { spotName, suggestionTitle } from '../format';
 import { googleMapsUrl } from '../geo';
 import { buildIcs } from '../ics';
+import { MiniIcon } from '../miniIcons';
 
 export function CalendarButton({ s, spot, leave, home }: { s: Suggestion; spot: Spot | undefined; leave?: Minutes; home?: Minutes }) {
   const [open, setOpen] = useState(false);
   const target = spot ? (spot.parking ?? spot.point) : undefined;
   if (!spot || !target) {
     return (
-      <button type="button" className="btn" disabled>
-        {t('cal.button')}
+      <button type="button" className="btn btn-icon" disabled aria-label={t('cal.button')}>
+        <MiniIcon name="calendar" size={20} />
       </button>
     );
   }
@@ -33,8 +34,8 @@ export function CalendarButton({ s, spot, leave, home }: { s: Suggestion; spot: 
 
   return (
     <>
-      <button type="button" className="btn" onClick={() => setOpen(true)}>
-        {t('cal.button')}
+      <button type="button" className="btn btn-icon" aria-label={t('cal.button')} title={t('cal.button')} onClick={() => setOpen(true)}>
+        <MiniIcon name="calendar" size={20} />
       </button>
       {open && (
         <div className="sheet-backdrop" onClick={() => setOpen(false)}>

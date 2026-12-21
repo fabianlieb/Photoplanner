@@ -1,15 +1,17 @@
 // Profile: genres with interest, limits, start points and the app language. Saved at once.
 
 import { useEffect, useState } from 'react';
+import { lastBackup } from '../../data/backup';
 import { getDb } from '../../data/db';
 import { getProfile, newId, saveProfile } from '../../data/repositories';
 import type { Genre, Interest, Language, Profile, StartPoint } from '../../engine/types';
 import { GENRES } from '../../engine/types';
 import { setLanguage, t, useLanguage } from '../../i18n';
 import { Choice, Field, Notice, PageHead, Section } from '../components';
-import { fmtTime, genreName } from '../format';
+import { fmtTime, genreName, shortDate } from '../format';
 import { formatCoordinates, parseCoordinatesOrLink } from '../geo';
 import { currentPosition } from '../location';
+import { navigate } from '../router';
 
 const INTERESTS: Interest[] = ['love', 'like', 'sometimes'];
 const EARLIEST = [3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8].map((h) => h * 60);
@@ -22,9 +24,11 @@ export function ProfileView({ welcome }: { welcome: boolean }) {
   const [name, setName] = useState('');
   const [coords, setCoords] = useState('');
   const [coordsError, setCoordsError] = useState(false);
+  const [last, setLast] = useState<string>();
 
   useEffect(() => {
     const db = getDb();
+    void lastBackup(db).then(setLast);
     void getProfile(db).then((profile) => {
       setP(profile);
       // First start: store the defaults, so the app opens on the weekend next time.
@@ -173,6 +177,22 @@ export function ProfileView({ welcome }: { welcome: boolean }) {
             { value: 'de', label: 'Deutsch' },
           ]}
         />
+      </Section>
+
+      <Section title={t('profile.data')}>
+        <div className="list">
+          {(['backup', 'sources'] as const).map((v) => (
+            <button key={v} type="button" className="list-item list-link" onClick={() => navigate(v)}>
+              <span className="list-main">
+                <span className="name">{t(`${v}.title`)}</span>
+                <span className="meta">{v === 'backup' ? (last ? t('backup.last', { date: shortDate(last.slice(0, 10)) }) : t('backup.never')) : t('sources.lead')}</span>
+              </span>
+              <span className="row-arrow" aria-hidden="true">
+                ›
+              </span>
+            </button>
+          ))}
+        </div>
       </Section>
     </>
   );

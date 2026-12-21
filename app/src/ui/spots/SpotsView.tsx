@@ -1,27 +1,37 @@
-// Spots: «My spots» (own + starred) and «Discover new» (start list, never shot), genre filter, add from a link.
+// Spots in three lists: «My spots» (own, starred, shot), «Picked» (the hand-checked start list) and «Explore» (open
+// data). Genre filter; add a place from a link – a shared plan's link opens the plan.
 
 import { useEffect, useState } from 'react';
 import { getDb } from '../../data/db';
 import { getInput, getProfile, listSpots, newId, saveSpot, updateSpot } from '../../data/repositories';
 import { resolveStartPoint } from '../../data/planner';
+import { runRadar } from '../../data/radar';
+import { planFromHash } from '../../data/share';
+import type { RadarHit } from '../../engine/radar';
+import { primaryGenre } from '../../engine/spots';
 import { attachRoutedTravel } from '../../data/routing';
 import { travelFor } from '../../engine/travel';
 import type { Genre, Spot, StartPoint, TravelMode } from '../../engine/types';
-import { GENRES } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Choice, PageHead } from '../components';
 import { genreName, spotName } from '../format';
 import { parseCoordinatesOrLink } from '../geo';
-import { navigate } from '../router';
+import { GenreIcon } from '../icons';
+import { GenreFilter } from '../GenreFilter';
+import { navigate, openShared } from '../router';
+import { RadarList } from '../weekend/RadarList';
 import { DiscoverList } from './DiscoverList';
 
-export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
+export type SpotsTab = 'mine' | 'picked' | 'discover';
+
+export function SpotsView({ tab }: { tab: SpotsTab }) {
   useLanguage();
   const [spots, setSpots] = useState<Spot[]>();
   const [start, setStart] = useState<{ sp?: StartPoint; mode: TravelMode }>({ mode: 'car' });
   const [filter, setFilter] = useState<Genre | 'all'>('all');
   const [link, setLink] = useState('');
   const [linkError, setLinkError] = useState(false);
+  const [hits, setHits] = useState<RadarHit[]>([]);
 
   useEffect(() => {
     const db = getDb();
@@ -33,6 +43,10 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
     });
   }, []);
 
+  useEffect(() => {
+    if (tab === 'mine') void runRadar(getDb()).then((r) => setHits(r.hits)).catch(() => undefined);
+  }, [tab]);
+
   if (!spots) return null;
 
   const toggleStar = (s: Spot) => {
@@ -42,6 +56,11 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
   };
 
   const add = () => {
+    const shared = planFromHash(link);
+    if (shared) {
+      openShared(shared);
+      return;
+    }
     const p = parseCoordinatesOrLink(link);
     if (!p) {
       setLinkError(true);
@@ -60,24 +79,26 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
   };
 
   const list = spots
-    .filter((s) => (tab === 'mine' ? s.own || s.favorite || (s.shotCount ?? 0) > 0 : !s.own && (s.shotCount ?? 0) === 0))
+    .filter((s) => (tab === 'mine' ? s.own || s.favorite || (s.shotCount ?? 0) > 0 : !s.own))
     .filter((s) => filter === 'all' || s.genres[filter])
     .map((s) => ({ s, travel: start.sp ? travelFor(s, start.sp, start.mode) : undefined }))
     .sort((a, b) => (a.travel?.minutes ?? 0) - (b.travel?.minutes ?? 0));
 
   return (
     <>
-      <PageHead overline={t('spots.overline')} title={t('spots.title')} />
+      <PageHead title={t('spots.title')} />
       <Choice
         label={t('spots.title')}
         value={tab}
         onChange={(v) => navigate('spots', { tab: v }, true)}
         options={[
           { value: 'mine', label: t('spots.mine') },
-          { value: 'discover', label: t('spots.discover') },
+          { value: 'picked', label: t('spots.picked') },
+          { value: 'discover', label: t('spots.explore') },
         ]}
       />
 
+      {tab === 'mine' && (
       <div className="field">
         <label htmlFor="spot-link">{t('spots.add')}</label>
         <div className="row">
@@ -98,24 +119,24 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
         </div>
         {linkError && <span className="error">{t('spots.badLink')}</span>}
       </div>
+      )}
 
-      <div className="chip-row" role="group" aria-label={t('settings.focus')}>
-        {(['all', ...GENRES] as const).map((g) => (
-          <button key={g} type="button" className="chip" aria-pressed={filter === g} onClick={() => setFilter(g)}>
-            {g === 'all' ? t('spots.all') : genreName(g)}
-          </button>
-        ))}
-      </div>
+      {tab === 'mine' && <RadarList hits={hits} />}
 
-      {tab === 'discover' && <span className="small muted">{t('spots.discoverHint')}</span>}
+      <GenreFilter value={filter} onChange={setFilter} />
+
+      {tab === 'picked' && <span className="small muted">{t('spots.pickedHint', { n: list.length })}</span>}
       {tab === 'mine' && list.length === 0 && <span className="small muted">{t('spots.emptyMine')}</span>}
 
       <div className="list">
-        {list.map(({ s, travel }) => {
+        {tab !== 'discover' && list.map(({ s, travel }) => {
           const genres = (Object.keys(s.genres) as Genre[]).map(genreName).join(', ');
           const highlights = (s.highlights ?? []).slice(0, 2).map((h) => t(`highlight.${h}`)).join(', ');
           return (
             <div key={s.id} className="list-item">
+              <span className="discover-symbol own-symbol" aria-hidden="true">
+                <GenreIcon genre={primaryGenre(s) ?? 'landscape'} size={18} />
+              </span>
               <button type="button" className="list-main" onClick={() => navigate('spot', { id: s.id })}>
                 <span className="name">{spotName(s)}</span>
                 <span className="meta">
@@ -135,7 +156,7 @@ export function SpotsView({ tab }: { tab: 'mine' | 'discover' }) {
           );
         })}
       </div>
-      <span className="tiny muted">{t('spots.footer')}</span>
+      {tab !== 'discover' && <span className="tiny muted">{t('spots.footer')}</span>}
       {tab === 'discover' && start.sp && <DiscoverList spots={spots} start={start.sp} mode={start.mode} filter={filter} />}
     </>
   );

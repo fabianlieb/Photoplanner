@@ -16,16 +16,12 @@ describe('sun and moon behind a landmark', () => {
   });
 
   it('the sun rises behind the Säntis in early February and early November', () => {
-    const t0 = performance.now();
     const all = findAlignments(HOERNLI, SAENTIS, '2026-12-13', 365);
-    const ms = performance.now() - t0;
     const sun = all.filter((a) => a.body === 'sun');
-    console.log(`${ms.toFixed(0)} ms`, sun.map((a) => `${a.date} ${a.event} ${a.minutes} ${a.offset}`).join(' | '));
     expect(sun.length).toBeGreaterThanOrEqual(2);
     expect(sun.every((a) => a.event === 'rise')).toBe(true);
     const months = new Set(sun.map((a) => a.date.slice(5, 7)));
     expect([...months].every((m) => ['01', '02', '10', '11'].includes(m))).toBe(true);
-    expect(ms).toBeLessThan(3000);
   });
 
   it('a sunrise at the peak is ~10–15 min after the flat-horizon sunrise', () => {

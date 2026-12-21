@@ -6,18 +6,18 @@
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getDb } from '../../data/db';
 import { getCurrentPlan } from '../../data/planner';
 import { getProfile, listSpots } from '../../data/repositories';
-import { loadDiscover, newDiscover, type DiscoverItem } from '../../data/discover';
+import { darkEnough, loadDiscover, newDiscover, type DiscoverItem } from '../../data/discover';
 import { addDiscovered } from '../spots/DiscoverList';
 import { primaryGenre, spotGenres } from '../../engine/spots';
 import type { Genre, Spot, Suggestion } from '../../engine/types';
-import { GENRES } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { PageHead } from '../components';
 import { dayShort, discoverMeta, discoverName, genreName, sightingsLine, spotName, windowName } from '../format';
+import { GenreFilter } from '../GenreFilter';
 import { GenreIcon, genreSvg } from '../icons';
 import { navigate } from '../router';
 
@@ -62,6 +62,20 @@ const shootLine = (s: Suggestion) => s.shoots.map((sh) => `${genreName(sh.genre)
 export function MapView() {
   useLanguage();
   const box = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState<Genre | 'all'>('all');
+  /** Pins with the genres they stand for; filtered without rebuilding the map. */
+  const pins = useRef<{ marker: L.Marker; genres: readonly Genre[]; layer: L.LayerGroup }[]>([]);
+  const filterRef = useRef(filter);
+  filterRef.current = filter;
+  const applyFilter = () => {
+    const f = filterRef.current;
+    for (const { marker, genres, layer } of pins.current) {
+      const show = f === 'all' || genres.includes(f);
+      if (show && !layer.hasLayer(marker)) layer.addLayer(marker);
+      else if (!show && layer.hasLayer(marker)) layer.removeLayer(marker);
+    }
+  };
+  useEffect(applyFilter, [filter]);
 
   useEffect(() => {
     if (!box.current) return;
@@ -71,6 +85,8 @@ export function MapView() {
     const zones = L.tileLayer(WMTS('ch.bafu.wrz-wildruhezonen_portal', 'png'), { maxZoom: 18, opacity: 0.7, attribution: 'BAFU' });
     const overlay = (layer: string) => L.tileLayer(WMTS(layer, 'png'), { maxZoom: 18, opacity: 0.55, attribution: 'BAFU' });
     const discover = L.layerGroup().addTo(map);
+    const spotLayer = L.layerGroup().addTo(map);
+    pins.current = [];
     L.control
       .layers(
         undefined,
@@ -110,18 +126,22 @@ export function MapView() {
         if (used.has(spot.id) || spot.hidden) continue;
         const genre = primaryGenre(spot, profile.genres);
         if (!genre) continue;
-        L.marker([spot.point.lat, spot.point.lon], { icon: spotPin(genre, !!spot.favorite), zIndexOffset: spot.favorite ? 500 : 0 })
-          .bindPopup(popup(spotName(spot), spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }))
-          .addTo(map);
+        const marker = L.marker([spot.point.lat, spot.point.lon], { icon: spotPin(genre, !!spot.favorite), zIndexOffset: spot.favorite ? 500 : 0 }).bindPopup(
+          popup(spotName(spot), spotGenres(spot).map(genreName).join(', '), { label: t('map.spot'), go: () => navigate('spot', { id: spot.id }) }),
+        );
+        pins.current.push({ marker, genres: spotGenres(spot), layer: spotLayer });
       }
+      applyFilter();
       void loadDiscover().then(({ items }) => {
         if (!alive) return;
         for (const v of newDiscover(items, spots, { lat: 46.8, lon: 8.3 })) {
           const lines = [`${genreName(v.genre)} · ${discoverMeta(v)}`, ...(v.sightings?.length ? [sightingsLine(v.sightings)] : []), `${v.ele} m`];
-          L.marker([v.lat, v.lon], { icon: discoverPin(v), zIndexOffset: v.popular ? -100 : -200 })
-            .bindPopup(popup(discoverName(v), lines, { label: t('map.addSpot'), go: () => addDiscovered(v) }))
-            .addTo(discover);
+          const marker = L.marker([v.lat, v.lon], { icon: discoverPin(v), zIndexOffset: v.popular ? -100 : -200 }).bindPopup(
+            popup(discoverName(v), lines, { label: t('map.addSpot'), go: () => addDiscovered(v) }),
+          );
+          pins.current.push({ marker, genres: darkEnough(v) ? [v.genre, 'astro'] : [v.genre], layer: discover });
         }
+        applyFilter();
       });
       if (plan) {
         L.marker([plan.startPoint.lat, plan.startPoint.lon], { icon: startPin() })
@@ -139,7 +159,8 @@ export function MapView() {
 
   return (
     <>
-      <PageHead title={t('map.title')} lead={t('map.lead')} />
+      <PageHead title={t('map.title')} />
+      <GenreFilter value={filter} onChange={setFilter} />
       <div ref={box} className="map-view" />
       <div className="map-legend small">
         <span>
@@ -151,14 +172,12 @@ export function MapView() {
         <span>
           <span className="pp-legend pp-pin-planB" /> {t('map.legend.planB')}
         </span>
-        {GENRES.map((g) => (
-          <span key={g} className="legend-genre">
-            <span className="pp-legend-spot">
-              <GenreIcon genre={g} size={11} />
-            </span>{' '}
-            {genreName(g)}
-          </span>
-        ))}
+        <span className="legend-genre">
+          <span className="pp-legend-spot">
+            <GenreIcon genre="landscape" size={11} />
+          </span>{' '}
+          {t('map.legend.spot')}
+        </span>
         <span className="legend-genre">
           <span className="pp-legend-discover">
             <GenreIcon genre="landscape" size={9} />

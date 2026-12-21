@@ -125,8 +125,8 @@ Reasons are built from text building blocks (English and German), never free tex
 | | Content |
 |---|---|
 | **MVP** (winter 26/27) | Light windows, 3 suggestions + Plan B, two-day trips, shoot plan with kit and settings, gear tab, start list + own spots, map, EN/DE |
-| **R2** | Evening check, feedback and logbook, spot radar, routed travel times (OSRM, public transport), calendar entry, share link, backup |
-| **R3** | Discover new spots from open sources, Milky Way core visibility, aurora alerts, learning from feedback, Architecture / Macro / Drone |
+| **R2** | ✓ Evening check, spot radar, routed travel times (OSRM, public transport), calendar entry, share link, backup · open: feedback and logbook |
+| **R3** | ✓ Discover new spots from open sources, Milky Way core visibility, aurora alerts · open: learning from feedback, Architecture / Macro / Drone |
 
 ---
 

@@ -1,6 +1,7 @@
 // IndexedDB via Dexie. All data stays on the device.
 
 import { Dexie, type Table } from 'dexie';
+import type { CheckKind, CheckResult } from '../engine/check';
 import type { FogOutlook } from '../engine/fogSea';
 import type { IsoDate, PlanResult, PointDayWeather, Spot, StartPoint, Suggestion, WeekendInput } from '../engine/types';
 import type { TravelCacheRow } from './routing';
@@ -27,9 +28,20 @@ export interface PhotoRow {
   createdAt: string;
 }
 
+/** A check of the chosen plan with the newest weather. */
+export interface PlanCheck {
+  /** Instant, ISO. */
+  at: string;
+  kind: CheckKind;
+  /** Suggestion id it was made for. */
+  planId: string;
+  /** «unknown»: no current weather (offline) – neither holds nor switch. */
+  result: CheckResult | { status: 'unknown' };
+}
+
 /** Suggestions of one weekend and the chosen plan. */
 export interface WeekendPlan {
-  /** Saturday of the weekend (Sunday if computed on a Sunday). */
+  /** Saturday of the weekend (also on the Sunday itself). */
   weekend: IsoDate;
   createdAt: string;
   computedOn: IsoDate;
@@ -41,6 +53,8 @@ export interface WeekendPlan {
   /** Kit items ticked off while packing, per suggestion id. */
   packed?: Record<string, string[]>;
   weather?: { fetchedAt?: string; fromStaleCache: boolean; error?: string };
+  /** Evening / morning checks of the chosen plan, newest last. */
+  checks?: PlanCheck[];
   /** Fog top on the weekend mornings (when a fog sea is in the forecast). */
   fog?: FogOutlook[];
 }

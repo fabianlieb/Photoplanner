@@ -27,6 +27,8 @@ export interface WeatherLoadOptions {
   fetchFn?: FetchFn;
   /** Ignore the cache age and request new data. */
   forceRefresh?: boolean;
+  /** Use cached data only up to this age (default CACHE_MAX_AGE_MINUTES). */
+  maxAgeMinutes?: number;
 }
 
 export async function loadWeather(db: PhotoDB, spots: readonly Spot[], opts: WeatherLoadOptions = {}): Promise<WeatherLoadResult> {
@@ -45,7 +47,7 @@ export async function loadWeather(db: PhotoDB, spots: readonly Spot[], opts: Wea
   const cached = new Map<string, WeatherCacheRow>();
   for (const row of await db.weatherCache.bulkGet(keys)) if (row) cached.set(row.key, row);
 
-  const maxAge = CACHE_MAX_AGE_MINUTES * 60000;
+  const maxAge = (opts.maxAgeMinutes ?? CACHE_MAX_AGE_MINUTES) * 60000;
   const isFresh = (r: WeatherCacheRow | undefined) => !!r && now.getTime() - Date.parse(r.fetchedAt) < maxAge;
   const toFetch = opts.forceRefresh ? keys : keys.filter((k) => !isFresh(cached.get(k)));
 

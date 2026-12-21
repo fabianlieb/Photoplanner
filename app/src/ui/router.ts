@@ -1,8 +1,8 @@
 // Minimal URL-based routing via `?view=` (also usable as deep links for a Shortcuts automation).
 import { useEffect, useState } from 'react';
 
-export type View = 'weekend' | 'settings' | 'shoot' | 'map' | 'spots' | 'spot' | 'gear' | 'pick' | 'body' | 'lens' | 'profile';
-const VIEWS: View[] = ['weekend', 'settings', 'shoot', 'map', 'spots', 'spot', 'gear', 'pick', 'body', 'lens', 'profile'];
+export type View = 'weekend' | 'settings' | 'shoot' | 'check' | 'shared' | 'backup' | 'sources' | 'map' | 'spots' | 'spot' | 'gear' | 'pick' | 'body' | 'lens' | 'profile';
+const VIEWS: View[] = ['weekend', 'settings', 'shoot', 'check', 'shared', 'backup', 'sources', 'map', 'spots', 'spot', 'gear', 'pick', 'body', 'lens', 'profile'];
 
 export interface Route {
   view: View;
@@ -29,6 +29,13 @@ export function navigate(view: View, params: Record<string, string> = {}, replac
   else window.history.pushState(null, '', url);
   window.scrollTo(0, 0);
   listeners.forEach((l) => l(route));
+}
+
+/** Opens a shared plan inside the app (the plan is in the URL's fragment). */
+export function openShared(data: string): void {
+  window.history.pushState(null, '', `${window.location.pathname}?view=shared#s=${data}`);
+  window.scrollTo(0, 0);
+  listeners.forEach((l) => l({ view: 'shared', params: {} }));
 }
 
 export function goBack(fallback: View): void {

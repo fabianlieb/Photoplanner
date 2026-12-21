@@ -299,6 +299,38 @@ export const THRESHOLDS = {
   },
 
   // -------------------------------------------------------------------------
+  // Evening / morning check of the chosen plan (check.ts)
+  check: {
+    /** The plan still holds if the condition score fell by at most this many points … */
+    maxDrop: 15,
+    /** … or if it is still this good anyway. */
+    stillGood: 75,
+    /** An alternative must reach this condition score and beat the plan's current one by the margin. */
+    minAlternative: 55,
+    alternativeMargin: 8,
+    /** The Plan B you already know is kept if at most this many points behind the best alternative. */
+    keepPlanBTolerance: 10,
+    /** Changes worth mentioning. */
+    change: { cloud: 20, lowCloud: 20, precip: 0.5, wind: 15, fogSea: 20 },
+    /** On the eve the check runs from this hour; it is repeated after this many hours. */
+    eveFromHour: 16,
+    repeatHours: 2,
+    /** Weather older than this is loaded again for the check, minutes. */
+    weatherMaxAgeMinutes: 30,
+  },
+
+  // -------------------------------------------------------------------------
+  // Spot radar (radar.ts): what counts as exceptional at a watchlist spot
+  radar: {
+    days: 7,
+    maxHits: 5,
+    /** Light worth a trip even without a special event. */
+    outstandingScore: 90,
+    /** A special event (fog sea, rainbow, aurora …) needs at least these conditions. */
+    minScore: 60,
+  },
+
+  // -------------------------------------------------------------------------
   // Gear
   gear: {
     cropFactor: { full_frame: 1, aps_c: 1.5, mft: 2, medium_format: 0.79, one_inch: 2.7 },

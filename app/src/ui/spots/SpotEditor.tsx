@@ -3,14 +3,18 @@
 import { useEffect, useState } from 'react';
 import { getDb } from '../../data/db';
 import { deleteSpot, getSpot, saveSpot } from '../../data/repositories';
-import { spotGenres } from '../../engine/spots';
+import { primaryGenre, spotGenres } from '../../engine/spots';
 import type { Genre, LightWindow, Spot } from '../../engine/types';
 import { GENRES, LIGHT_WINDOWS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Choice, Field, Notice, PageHead, showToast } from '../components';
 import { fmtTime, genreName, spotName, spotNote, windowName } from '../format';
 import { formatCoordinates, parseCoordinatesOrLink, swisstopoUrl } from '../geo';
+import { GenreIcon } from '../icons';
+import { MiniIcon, WINDOW_ICON } from '../miniIcons';
 import { goBack, navigate } from '../router';
+import { SpotPicture } from '../scene/SpotPicture';
+import { typicalScene } from '../scene/scene';
 import { LandmarkSection } from './LandmarkSection';
 import { SightingsLine } from './SightingsLine';
 import { SpotShots } from './SpotShots';
@@ -68,20 +72,28 @@ export function SpotEditor({ id }: { id: string }) {
 
   const actions = (
     <div className="grid-2">
-      <button type="button" className="btn" aria-pressed={!!spot.favorite} onClick={() => persist({ ...spot, favorite: !spot.favorite })}>
-        {spot.favorite ? '★' : '☆'} {t('spots.mine')}
+      <button type="button" className={spot.favorite ? 'btn btn-starred' : 'btn'} aria-pressed={!!spot.favorite} onClick={() => persist({ ...spot, favorite: !spot.favorite })}>
+        <MiniIcon name="star" size={18} /> {t(spot.favorite ? 'spot.onWatchlist' : 'spot.toWatchlist')}
       </button>
       <button type="button" className="btn" onClick={() => persist({ ...spot, shotCount: (spot.shotCount ?? 0) + 1 }, true)}>
+        <MiniIcon name="camera" size={18} />{' '}
         {t('spot.shot')}
         {(spot.shotCount ?? 0) > 0 ? ` (${spot.shotCount})` : ''}
       </button>
     </div>
   );
 
+  const main = primaryGenre(spot);
+  const mainWindow = main && spot.genres[main]?.windows[0];
+  const picture = main && mainWindow && (
+    <SpotPicture shoots={[typicalScene({ id: spot.id, genre: main, window: mainWindow, highlights: spot.highlights })]} spots={new Map([[spot.id, spot]])} className="hero hero-page" />
+  );
+
   if (!spot.own) {
     return (
       <>
         {back}
+        {picture}
         <PageHead overline={t('spot.startList')} title={spotName(spot)} lead={[spot.region, `${spot.point.elevation} m`].filter(Boolean).join(' · ')} />
         <div className="list">
           {spotGenres(spot).map((g) => {
@@ -89,9 +101,13 @@ export function SpotEditor({ id }: { id: string }) {
             if (!info) return null;
             return (
               <div key={g} className="list-item">
+                <GenreIcon genre={g} size={24} />
                 <span className="list-main">
                   <span className="name">{genreName(g)}</span>
-                  <span className="meta">
+                  <span className="meta window-icons">
+                    {info.windows.map((w) => (
+                      <MiniIcon key={w} name={WINDOW_ICON[w]} size={16} />
+                    ))}
                     {info.windows.map((w) => windowName(w)).join(', ')}
                     {info.minFocalEq ? ` · ${t('spot.minFocal', { eq: info.minFocalEq })}` : ''}
                   </span>
@@ -100,23 +116,35 @@ export function SpotEditor({ id }: { id: string }) {
             );
           })}
         </div>
-        <span className="small">
-          {(spot.highlights ?? []).map((h) => t(`highlight.${h}`)).join(' · ')}
-          {spot.walkMinutes > 0 ? ` · ${t('shoot.walk', { min: spot.walkMinutes })}` : ''}
-          {spot.lift ? ` · ${t('spot.lift', { first: fmtTime(spot.lift.first), last: fmtTime(spot.lift.last) })}` : ''}
-          {spot.bortle ? ` · ${t('spot.darkness', { b: spot.bortle })}` : ''}
-        </span>
-        {spotNote(spot) && <Notice>{spotNote(spot)}</Notice>}
+        <div className="icon-chips spot-facts">
+          {spot.walkMinutes > 0 && (
+            <span className="chip">
+              <MiniIcon name="walk" size={18} /> {t('common.minutes', { n: spot.walkMinutes })}
+            </span>
+          )}
+          {spot.lift && (
+            <span className="chip" title={t('spot.lift', { first: fmtTime(spot.lift.first), last: fmtTime(spot.lift.last) })}>
+              <MiniIcon name="lift" size={18} /> {fmtTime(spot.lift.first)}–{fmtTime(spot.lift.last)}
+            </span>
+          )}
+          {spot.bortle && (
+            <span className="chip" title={t('spot.darkness', { b: spot.bortle })}>
+              <MiniIcon name="night" size={18} /> Bortle {spot.bortle}
+            </span>
+          )}
+          {(spot.highlights ?? []).length > 0 && <span className="muted">{(spot.highlights ?? []).map((h) => t(`highlight.${h}`)).join(' · ')}</span>}
+        </div>
         {actions}
+        {spotNote(spot) && <Notice>{spotNote(spot)}</Notice>}
         <SightingsLine spot={spot} />
-        <SpotShots spot={spot} onChange={setSpot} />
+      <SpotShots spot={spot} onChange={setSpot} />
         <LandmarkSection spot={spot} onChange={setSpot} />
         <label className="check">
           <input type="checkbox" checked={!!spot.hidden} onChange={(e) => persist({ ...spot, hidden: e.target.checked })} />
           {t('spot.hide')}
         </label>
         <a className="btn" href={swisstopoUrl(spot.point)} target="_blank" rel="noreferrer">
-          {t('spot.openMap')}
+          <MiniIcon name="map" size={18} /> {t('spot.openMap')}
         </a>
       </>
     );
@@ -174,8 +202,8 @@ export function SpotEditor({ id }: { id: string }) {
         </div>
       )}
       <SightingsLine spot={spot} />
-        <SpotShots spot={spot} onChange={setSpot} />
-        <LandmarkSection spot={spot} onChange={setSpot} />
+      <SpotShots spot={spot} onChange={setSpot} />
+      <LandmarkSection spot={spot} onChange={setSpot} />
       <Field label={t('spot.note')} htmlFor="s-note">
         <textarea id="s-note" className="input" value={spot.note ?? ''} onChange={(e) => setSpot({ ...spot, note: e.target.value })} />
       </Field>
