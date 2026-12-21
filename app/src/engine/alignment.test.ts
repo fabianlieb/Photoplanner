@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alignmentsOn, findAlignments, lineOfSight } from './alignment';
+import { addDays } from './util';
 
 const HOERNLI = { lat: 47.3709, lon: 8.9419, elevation: 1133 };
 const SAENTIS = { name: 'Säntis', lat: 47.24942, lon: 9.34324, elevation: 2502 };
@@ -13,6 +14,15 @@ describe('sun and moon behind a landmark', () => {
     expect(los.distanceKm).toBeLessThan(35);
     expect(los.elevation).toBeGreaterThan(2);
     expect(los.elevation).toBeLessThan(2.5);
+  });
+
+  it('skipping days loses nothing: same result as looking at every day', () => {
+    // 60 days around an alignment, with the sun and three full moons.
+    const start = '2027-01-10';
+    const los = lineOfSight(HOERNLI, SAENTIS);
+    const full = Array.from({ length: 60 }, (_, i) => alignmentsOn(addDays(start, i), HOERNLI, los)).flat().filter((a) => a.body === 'sun' || (a.fraction ?? 0) >= 0.85);
+    expect(findAlignments(HOERNLI, SAENTIS, start, 60)).toEqual(full);
+    expect(full.length).toBeGreaterThan(1);
   });
 
   it('the sun rises behind the Säntis in early February and early November', () => {

@@ -4,6 +4,7 @@
 
 import type { KpEntry } from './aurora';
 import { conditions } from './conditions';
+import { planTiming } from './schedule';
 import { THRESHOLDS } from './thresholds';
 import type { Genre, IsoDate, LightWindow, Minutes, Profile, Spot, SpotWeather, Text } from './types';
 import { computeDayWindows } from './windows';
@@ -60,6 +61,8 @@ export function spotRadar({ spots, weather, dates, profile, kp, now }: RadarInpu
         if (!profile.genres[genre].enabled || (g.months && !g.months.includes(month))) continue;
         for (const window of g.windows) {
           if (now && now.date === date && dw.windows[window].start <= now.minutes) continue;
+          // No use if the cable car does not run then.
+          if (spot.lift && planTiming(spot, dw, window, genre, 0, { earliestStart: -1440 }) === 'liftClosed') continue;
           const c = conditions({ genre, window, date, dw, spot, weather: w, ...(kp ? { kp } : {}) });
           if (!c || c.score < r.minScore) continue;
           const special = c.reasons.filter((x) => SPECIAL.includes(x.key)).sort((a, b) => SPECIAL.indexOf(a.key) - SPECIAL.indexOf(b.key))[0];

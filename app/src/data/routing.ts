@@ -4,7 +4,7 @@
 
 import { THRESHOLDS } from '../engine/thresholds';
 import { startKey, travelDestination } from '../engine/travel';
-import type { IsoDate, LatLon, RoutedTravel, Spot, StartPoint, StationRef, TravelMode } from '../engine/types';
+import type { IsoDate, LatLon, LiftDay, RoutedTravel, Spot, StartPoint, StationRef, TravelMode } from '../engine/types';
 import { haversineKm } from '../engine/util';
 import type { PhotoDB } from './db';
 
@@ -25,6 +25,16 @@ export interface TravelCacheRow {
   fetchedAt: string;
   minutes?: number;
   station?: Station;
+  /** Rides of a cable car on a date; null = none (data/lifts.ts). */
+  lift?: LiftDay | null;
+}
+
+/** HTTP error of transport.opendata.ch. */
+export class TransportError extends Error {
+  constructor(readonly status: number | undefined) {
+    super(`transport HTTP ${status ?? ''}`);
+    this.name = 'TransportError';
+  }
 }
 
 const R = THRESHOLDS.routing;
@@ -103,7 +113,7 @@ export async function fetchConnections(
   const q = new URLSearchParams({ from: from.id, to: to.id, date, time, limit: String(opts.limit ?? 4) });
   if (opts.arrival) q.set('isArrivalTime', '1');
   const r = await (opts.fetchFn ?? defaultFetch)(`${TRANSPORT}/connections?${q}`);
-  if (!r.ok) throw new Error(`transport HTTP ${r.status ?? ''}`);
+  if (!r.ok) throw new TransportError(r.status);
   const j = (await r.json()) as {
     connections?: { from?: { departure?: string }; to?: { arrival?: string }; duration?: string; transfers?: number; products?: string[] }[];
   };

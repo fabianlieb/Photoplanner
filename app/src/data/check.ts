@@ -45,6 +45,7 @@ export async function runCheck(db: PhotoDB, opts: { now?: Date; routingFetch?: R
     now,
     include,
     weatherMaxAgeMinutes: opts.force ? 0 : THRESHOLDS.check.weatherMaxAgeMinutes,
+    liftMaxAgeHours: THRESHOLDS.check.liftMaxAgeHours,
     ...(opts.routingFetch ? { routingFetch: opts.routingFetch } : {}),
   });
   // Without current weather the check says nothing – better no answer than an old one.

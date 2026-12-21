@@ -9,6 +9,7 @@ import type { PhotoDB, WeekendPlan } from './db';
 import { getGear, getInput, getProfile, listSpots } from './repositories';
 import { attachRoutedTravel, type RoutingFetch } from './routing';
 import { loadKp } from './aurora';
+import { attachLiftTimes, PLAN_BUDGET_MS } from './lifts';
 import { fogOutlook, type FogOutlook } from '../engine/fogSea';
 import { loadWeather, type WeatherLoadResult } from './weatherService';
 
@@ -61,6 +62,7 @@ interface PrepareOptions {
   now: Date;
   force?: boolean;
   weatherMaxAgeMinutes?: number;
+  liftMaxAgeHours?: number;
   /** Spots that must be in the context even outside the limits (the chosen plan). */
   include?: ReadonlySet<string>;
   routingFetch?: RoutingFetch;
@@ -86,10 +88,16 @@ export async function prepare(db: PhotoDB, o: PrepareOptions): Promise<{ ctx: Pl
     priority: near.filter((s) => s.favorite || o.include?.has(s.id)).map((s) => s.id),
     ...(o.routingFetch ? { fetchFn: o.routingFetch } : {}),
   });
-  const spots = routed.filter((s) => o.include?.has(s.id) || travelFor(s, startPoint, input.travelMode).minutes <= limit);
+  const within = routed.filter((s) => o.include?.has(s.id) || travelFor(s, startPoint, input.travelMode).minutes <= limit);
 
-  const [weather, kp] = await Promise.all([
-    loadWeather(db, spots, { now, forceRefresh: o.force === true, ...(o.weatherMaxAgeMinutes !== undefined ? { maxAgeMinutes: o.weatherMaxAgeMinutes } : {}) }),
+  const [spots, weather, kp] = await Promise.all([
+    attachLiftTimes(db, within, [days.sat, days.sun].filter((d): d is IsoDate => !!d), {
+      now,
+      budgetMs: PLAN_BUDGET_MS,
+      ...(o.liftMaxAgeHours !== undefined ? { maxAgeHours: o.liftMaxAgeHours } : {}),
+      ...(o.routingFetch ? { fetchFn: o.routingFetch } : {}),
+    }),
+    loadWeather(db, within, { now, forceRefresh: o.force === true, ...(o.weatherMaxAgeMinutes !== undefined ? { maxAgeMinutes: o.weatherMaxAgeMinutes } : {}) }),
     loadKp(db, now),
   ]);
   const today = zurichToday(now);

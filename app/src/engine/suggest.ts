@@ -6,7 +6,7 @@
 
 import { conditions } from './conditions';
 import { gearExclusion, kitFor } from './gear';
-import { approachMinutes, planTiming, scheduleItems, type ShootTiming } from './schedule';
+import { planTiming, scheduleItems, type ShootTiming } from './schedule';
 import { seasonFor } from './season';
 import type { KpEntry } from './aurora';
 import { THRESHOLDS } from './thresholds';
@@ -351,5 +351,3 @@ function bestTwoDay(options: Option[], ctx: PlanContext, picked: Option[]): Sugg
   return best;
 }
 
-/** For tests and the «why not» view: approach minutes of a spot. */
-export const approach = approachMinutes;

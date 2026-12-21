@@ -1,12 +1,13 @@
 // Start list: photo spots in Switzerland for all four genres.
 // Coordinates are approximate (rounded, from map reading) – check in swisstopo before going.
-// Cable car times are rough winter values; check the timetable. Update SEED_VERSION when changing this list:
+// Cable-car times are read live from the timetable (`stations`, src/data/lifts.ts); the values here are the winter
+// 2026/27 weekend times, used only when that fails. Update SEED_VERSION when changing this list:
 // stored copies are refreshed, the user's stars, «shot» counts, hidden flags and own travel times stay.
 // Night-sky darkness (Bortle) is not set here: it is estimated from towns (src/data/darkness.ts).
 
 import type { Spot } from '../engine/types';
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 const W = [11, 12, 1, 2, 3, 4]; // winter half
 const SUMMER = [6, 7, 8, 9, 10];
@@ -82,11 +83,11 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 47.08, lon: 8.44, elevation: 440 },
     parking: { lat: 47.0489, lon: 8.5478 },
     walkMinutes: 10,
-    lift: { first: 7 * 60 + 27, last: 20 * 60, rideMinutes: 48, knownUntil: '2027-03-17' },
+    lift: { first: 7 * 60 + 27, lastUp: 16 * 60 + 52, last: 17 * 60 + 48, rideMinutes: 48, knownUntil: '2027-03-17', stations: { valley: '8505004', top: '8505069' } },
     genres: { landscape: { windows: ['day', 'sunset'] } },
     highlights: ['fog_sea', 'panorama'],
-    note: 'Rigi railway from Arth-Goldau (first direct train 07:27, last down 20:00 on weekends; timetable read 19.12.2026).',
-    noteDe: 'Rigibahn ab Arth-Goldau (erster direkter Zug 07:27, letzte Talfahrt 20:00 am Wochenende; Fahrplan gelesen 19.12.2026).',
+    note: 'Rigi railway from Arth-Goldau.',
+    noteDe: 'Rigibahn ab Arth-Goldau.',
   },
   {
     id: 'seealpsee',
@@ -210,12 +211,12 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 46.7106, lon: 7.7731, elevation: 1963 },
     parking: { lat: 46.6966, lon: 7.788 },
     walkMinutes: 15,
-    lift: { first: 8 * 60 + 45, last: 16 * 60 + 25, rideMinutes: 18, closed: [{ from: '2026-11-01', to: '2026-12-18' }], knownUntil: '2027-03-17' },
+    lift: { first: 8 * 60 + 45, lastUp: 16 * 60 + 5, last: 16 * 60 + 25, rideMinutes: 18, closed: [{ from: '2026-11-01', to: '2026-12-18' }], knownUntil: '2027-03-17', stations: { valley: '8507192', top: '8507195' } },
     genres: { wildlife: { windows: ['day'], months: [11, 12, 1, 2], minFocalEq: 300 }, landscape: { windows: ['day'] } },
     primary: 'wildlife',
     highlights: ['ibex', 'panorama'],
-    note: 'Gondola from Beatenberg (18 min; 08:45–16:25 per timetable, read 19.12.2026). Ibex on the ridge in winter – stay on the marked trail (wildlife rest zone).',
-    noteDe: 'Gondelbahn ab Beatenberg (18 min; 08:45–16:25 laut Fahrplan, gelesen 19.12.2026). Steinböcke im Winter am Grat – auf dem markierten Weg bleiben (Wildruhezone).',
+    note: 'Gondola from Beatenberg. Ibex on the ridge in winter – stay on the marked trail (wildlife rest zone).',
+    noteDe: 'Gondelbahn ab Beatenberg. Steinböcke im Winter am Grat – auf dem markierten Weg bleiben (Wildruhezone).',
   },
   {
     id: 'klingnau',
@@ -271,12 +272,12 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 47.2839, lon: 9.4847, elevation: 1794 },
     parking: { lat: 47.2967, lon: 9.4577 },
     walkMinutes: 10,
-    lift: { first: 8 * 60 + 40, last: 16 * 60 + 20, rideMinutes: 10, closed: [{ from: '2027-03-01', to: '2027-03-24' }], knownUntil: '2027-03-17' },
+    lift: { first: 8 * 60 + 40, lastUp: 16 * 60, last: 16 * 60 + 20, rideMinutes: 10, closed: [{ from: '2027-03-01', to: '2027-03-24' }], knownUntil: '2027-03-17', stations: { valley: '8506261', top: '8506262' } },
     genres: { wildlife: { windows: ['day'], months: W, minFocalEq: 300 }, landscape: { windows: ['day'] } },
     primary: 'wildlife',
     highlights: ['chamois', 'panorama'],
-    note: 'Cable car from Brülisau (08:40–16:20 per timetable, revision 01.–24.03.2027; read 19.12.2026).',
-    noteDe: 'Luftseilbahn ab Brülisau (08:40–16:20 laut Fahrplan, Revision 01.–24.03.2027; gelesen 19.12.2026).',
+    note: 'Cable car from Brülisau.',
+    noteDe: 'Luftseilbahn ab Brülisau.',
   },
 
   // ---------------------------------------------------------------- Street
@@ -1105,8 +1106,7 @@ export const SEED_SPOTS: Spot[] = [
   },
 
   // ================================================================ Batch 3 (19.12.2026): cable-car spots
-  // First ride up and last ride down on weekends from the official Swiss timetable (transport.opendata.ch, read
-  // 19.12.2026); the published timetable reaches 17.03.2027 – later the spots are not suggested until updated.
+  // Fallback times on weekends from the official Swiss timetable (transport.opendata.ch, read 21.12.2026).
 
   {
     id: 'gornergrat',
@@ -1115,11 +1115,11 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 45.9833, lon: 7.7846, elevation: 3130 },
     parking: { lat: 46.0682, lon: 7.7773 },
     walkMinutes: 5,
-    lift: { first: 7 * 60 + 52, last: 20 * 60 + 13, rideMinutes: 65, knownUntil: '2027-03-17' },
+    lift: { first: 7 * 60 + 52, lastUp: 19 * 60 + 12, last: 20 * 60 + 13, rideMinutes: 65, knownUntil: '2027-03-17', stations: { valley: '8501688', top: '8501694' } },
     genres: { landscape: { windows: ['day', 'sunset'] } },
     highlights: ['panorama'],
-    note: 'From Täsch by shuttle train to Zermatt and the Gornergrat railway, about 65 min (first 07:52, last down 20:13). Matterhorn and Monte Rosa in the evening light; Riffelsee reflections (Rotenboden) in summer.',
-    noteDe: 'Ab Täsch mit dem Shuttlezug nach Zermatt und der Gornergratbahn, etwa 65 min (erste 07:52, letzte Talfahrt 20:13). Matterhorn und Monte Rosa im Abendlicht; Spiegelung im Riffelsee (Rotenboden) im Sommer.',
+    note: 'From Täsch by shuttle train to Zermatt and the Gornergrat railway. Matterhorn and Monte Rosa in the evening light; Riffelsee reflections (Rotenboden) in summer.',
+    noteDe: 'Ab Täsch mit dem Shuttlezug nach Zermatt und der Gornergratbahn. Matterhorn und Monte Rosa im Abendlicht; Spiegelung im Riffelsee (Rotenboden) im Sommer.',
   },
   {
     id: 'bachalpsee',
@@ -1128,11 +1128,11 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 46.6693, lon: 8.0232, elevation: 2266 },
     parking: { lat: 46.6251, lon: 8.0418 },
     walkMinutes: 60,
-    lift: { first: 8 * 60, last: 16 * 60 + 14, rideMinutes: 25, knownUntil: '2027-03-17' },
+    lift: { first: 8 * 60, lastUp: 15 * 60 + 44, last: 16 * 60 + 14, rideMinutes: 25, knownUntil: '2027-03-17', stations: { valley: '8507350', top: '8507354' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['alpine_lake', 'panorama'],
-    note: 'Firstbahn from Grindelwald (25 min; 08:00–16:14, last down 16:44 from February), then the winter hiking trail to the frozen lake, about 1 h. Schreckhorn reflections in summer.',
-    noteDe: 'Firstbahn ab Grindelwald (25 min; 08:00–16:14, ab Februar letzte Talfahrt 16:44), dann der Winterwanderweg zum gefrorenen See, etwa 1 h. Spiegelung des Schreckhorns im Sommer.',
+    note: 'Firstbahn from Grindelwald, then about 1 h on foot – in winter on the winter hiking trail to the frozen lake. Schreckhorn reflections in summer.',
+    noteDe: 'Firstbahn ab Grindelwald, dann etwa 1 h zu Fuss – im Winter auf dem Winterwanderweg zum gefrorenen See. Spiegelung des Schreckhorns im Sommer.',
   },
   {
     id: 'pilatus',
@@ -1142,11 +1142,11 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 47.05, lon: 8.31, elevation: 435 },
     parking: { lat: 47.0304, lon: 8.2779 },
     walkMinutes: 10,
-    lift: { first: 8 * 60 + 43, last: 16 * 60 + 30, rideMinutes: 36, knownUntil: '2027-03-17' },
+    lift: { first: 8 * 60 + 43, lastUp: 15 * 60 + 58, last: 16 * 60 + 30, rideMinutes: 36, knownUntil: '2027-03-17', stations: { valley: '8508453', top: '8508456' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['fog_sea', 'panorama'],
-    note: 'Gondola and Dragon Ride from Kriens (36 min; 08:43–16:30). The cogwheel railway from Alpnachstad runs in summer only.',
-    noteDe: 'Gondelbahn und Dragon Ride ab Kriens (36 min; 08:43–16:30). Die Zahnradbahn ab Alpnachstad fährt nur im Sommer.',
+    note: 'Gondola and Dragon Ride from Kriens. The cogwheel railway from Alpnachstad runs in summer only.',
+    noteDe: 'Gondelbahn und Dragon Ride ab Kriens. Die Zahnradbahn ab Alpnachstad fährt nur im Sommer.',
   },
   {
     id: 'weissenstein',
@@ -1156,11 +1156,11 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 47.21, lon: 7.54, elevation: 430 },
     parking: { lat: 47.2356, lon: 7.4929 },
     walkMinutes: 10,
-    lift: { first: 8 * 60 + 30, last: 16 * 60 + 28, rideMinutes: 12, closed: [{ from: '2027-03-01', to: '2027-03-17' }], knownUntil: '2027-03-17' },
+    lift: { first: 8 * 60 + 30, lastUp: 16 * 60 + 28, last: 16 * 60 + 28, rideMinutes: 12, closed: [{ from: '2027-03-01', to: '2027-03-17' }], knownUntil: '2027-03-17', stations: { valley: '8530671', top: '8500252' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['fog_sea', 'panorama'],
-    note: 'Gondola from Oberdorf SO (12 min; 08:30–16:28; no rides from 1 March 2027 per timetable). Above the Mittelland fog sea with the Alps behind.',
-    noteDe: 'Gondelbahn ab Oberdorf SO (12 min; 08:30–16:28; laut Fahrplan ab 1. März 2027 keine Fahrten). Über dem Nebelmeer im Mittelland, dahinter die Alpen.',
+    note: 'Gondola from Oberdorf SO. Above the Mittelland fog sea with the Alps behind.',
+    noteDe: 'Gondelbahn ab Oberdorf SO. Über dem Nebelmeer im Mittelland, dahinter die Alpen.',
   },
   {
     id: 'maennlichen',
@@ -1169,11 +1169,11 @@ export const SEED_SPOTS: Spot[] = [
     point: { lat: 46.6135, lon: 7.9401, elevation: 2227 },
     parking: { lat: 46.6245, lon: 8.0195 },
     walkMinutes: 20,
-    lift: { first: 8 * 60, last: 16 * 60 + 30, rideMinutes: 20, knownUntil: '2027-03-17' },
+    lift: { first: 8 * 60, lastUp: 16 * 60, last: 16 * 60 + 30, rideMinutes: 20, knownUntil: '2027-03-17', stations: { valley: '8505226', top: '8507371' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['panorama'],
-    note: 'Gondola from Grindelwald Terminal (20 min; 08:00–16:30, until 17:00 from late February). Royal Walk to the crown viewpoint: Eiger, Mönch and Jungfrau.',
-    noteDe: 'Gondelbahn ab Grindelwald Terminal (20 min; 08:00–16:30, ab Ende Februar bis 17:00). Royal Walk zur Aussichtskrone: Eiger, Mönch und Jungfrau.',
+    note: 'Gondola from Grindelwald Terminal. Royal Walk to the crown viewpoint: Eiger, Mönch and Jungfrau.',
+    noteDe: 'Gondelbahn ab Grindelwald Terminal. Royal Walk zur Aussichtskrone: Eiger, Mönch und Jungfrau.',
   },
   {
     id: 'fronalpstock',
@@ -1183,11 +1183,11 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 46.995, lon: 8.605, elevation: 435 },
     parking: { lat: 46.9913, lon: 8.6734 },
     walkMinutes: 10,
-    lift: { first: 7 * 60 + 40, last: 16 * 60 + 14, rideMinutes: 65, knownUntil: '2027-03-17' },
+    lift: { first: 7 * 60 + 40, lastUp: 15 * 60 + 40, last: 16 * 60 + 14, rideMinutes: 65, knownUntil: '2027-03-17', stations: { valley: '8505090', top: '8530392' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['fog_sea', 'panorama'],
-    note: 'Stoosbahn funicular from Schwyz, walk through Stoos and the chairlift to the top, about 65 min (07:40–16:14). View over Lake Lucerne and the fog sea.',
-    noteDe: 'Stoosbahn ab Schwyz, zu Fuss durch Stoos und mit der Sesselbahn auf den Gipfel, etwa 65 min (07:40–16:14). Blick über den Vierwaldstättersee und das Nebelmeer.',
+    note: 'Stoosbahn funicular from Schwyz, walk through Stoos and the chairlift to the top. View over Lake Lucerne and the fog sea.',
+    noteDe: 'Stoosbahn ab Schwyz, zu Fuss durch Stoos und mit der Sesselbahn auf den Gipfel. Blick über den Vierwaldstättersee und das Nebelmeer.',
   },
   {
     id: 'moleson',
@@ -1197,11 +1197,11 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 46.62, lon: 7.06, elevation: 770 },
     parking: { lat: 46.5601, lon: 7.0384 },
     walkMinutes: 10,
-    lift: { first: 9 * 60, last: 16 * 60 + 10, rideMinutes: 15, closed: [{ from: '2027-02-22', to: '2027-03-17' }], knownUntil: '2027-03-17' },
+    lift: { first: 9 * 60, lastUp: 15 * 60 + 40, last: 16 * 60 + 10, rideMinutes: 15, closed: [{ from: '2027-02-22', to: '2027-03-17' }], knownUntil: '2027-03-17', stations: { valley: '8530024', top: '8504748' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['fog_sea', 'panorama'],
-    note: 'Funicular and cable car from Moléson-sur-Gruyères (15 min; 09:00–16:10; winter season until 21.02.2027 per timetable). Lake Geneva, the Jura and the fog sea.',
-    noteDe: 'Standseilbahn und Luftseilbahn ab Moléson-sur-Gruyères (15 min; 09:00–16:10; Wintersaison laut Fahrplan bis 21.02.2027). Genfersee, Jura und Nebelmeer.',
+    note: 'Funicular and cable car from Moléson-sur-Gruyères. Lake Geneva, the Jura and the fog sea.',
+    noteDe: 'Standseilbahn und Luftseilbahn ab Moléson-sur-Gruyères. Genfersee, Jura und Nebelmeer.',
   },
   {
     id: 'ebenalp',
@@ -1211,10 +1211,10 @@ export const SEED_SPOTS: Spot[] = [
     valley: { lat: 47.33, lon: 9.41, elevation: 780 },
     parking: { lat: 47.2869, lon: 9.4276 },
     walkMinutes: 5,
-    lift: { first: 9 * 60, last: 16 * 60 + 30, rideMinutes: 6, closed: [{ from: '2026-12-19', to: '2026-12-24' }], knownUntil: '2027-03-17' },
+    lift: { first: 9 * 60, lastUp: 16 * 60 + 30, last: 16 * 60 + 30, rideMinutes: 6, closed: [{ from: '2026-12-19', to: '2026-12-24' }], knownUntil: '2027-03-17', stations: { valley: '8506257', top: '8506259' } },
     genres: { landscape: { windows: ['day'] } },
     highlights: ['fog_sea', 'panorama'],
-    note: 'Cable car from Wasserauen (6 min; from 25.12.2026, 09:00–16:30 per timetable). The path to the Aescher cliff restaurant is closed in winter.',
-    noteDe: 'Luftseilbahn ab Wasserauen (6 min; ab 25.12.2026, 09:00–16:30 laut Fahrplan). Der Weg zum Berggasthaus Aescher ist im Winter gesperrt.',
+    note: 'Cable car from Wasserauen. The path to the Aescher cliff restaurant is closed in winter.',
+    noteDe: 'Luftseilbahn ab Wasserauen. Der Weg zum Berggasthaus Aescher ist im Winter gesperrt.',
   },
 ];

@@ -182,6 +182,8 @@ export const THRESHOLDS = {
     /** Body centre within this angle of the landmark's bearing, degrees (the sun is 0.53° wide). */
     toleranceDeg: 0.6,
     stepMinutes: 10,
+    /** The sunrise / sunset point moves by less than this per day (at most ~0.7° in Switzerland). */
+    sunDriftDegPerDay: 1,
     /** Moon alignments listed from this illuminated fraction. */
     minMoonFraction: 0.85,
     /** Landscape bonus when an alignment falls in the window and the sky is not overcast. */
@@ -317,6 +319,8 @@ export const THRESHOLDS = {
     repeatHours: 2,
     /** Weather older than this is loaded again for the check, minutes. */
     weatherMaxAgeMinutes: 30,
+    /** Cable-car times older than this are read again for the check, hours. */
+    liftMaxAgeHours: 12,
   },
 
   // -------------------------------------------------------------------------

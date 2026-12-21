@@ -209,6 +209,7 @@ export const de: Record<TextKey, string> = {
   's.leaveHome': 'Abfahrt',
   's.leaveOvernight': 'Abfahrt von der Unterkunft',
   's.lift': 'Talstation · {ride} min Fahrt, dann {walk} min zu Fuss',
+  's.liftDown': 'Talfahrt · letzte um {last}',
   's.parkingWalk': 'Parkplatz · {walk} min zu Fuss',
   's.atSpot': 'Am Spot, aufbauen',
   's.event.sunrise': 'Sonnenaufgang',
@@ -435,6 +436,15 @@ export const de: Record<TextKey, string> = {
   'sources.photos': 'Bildzahlen und Sehenswürdigkeiten',
   'sources.sightings': 'Tierbeobachtungen',
 
+  // Cable-car times
+  'lift.title': 'Bergbahn',
+  'lift.live': 'aus dem Fahrplan',
+  'lift.stored': 'gespeicherte Zeiten – Fahrplan nicht erreichbar',
+  'lift.day': 'erste Bergfahrt {first} · letzte Talfahrt {last} · {ride} min',
+  'lift.lastUp': 'letzte Bergfahrt {time}',
+  'lift.closed': 'fährt nicht',
+  'lift.unknown': 'Zeiten nicht bekannt',
+
   // Milky Way
   'mw.title': 'Milchstrasse',
   'mw.up': 'Galaktisches Zentrum über 5° von {from} bis {to}, am höchsten {alt}° um {at} ({deg}°, {dir}).',
@@ -616,7 +626,6 @@ export const de: Record<TextKey, string> = {
   'spot.minFocal': 'braucht {eq} mm',
   'spot.discoverNote': '{kind} aus offenen Daten – Zugang, Parkplatz und Fussweg prüfen.',
   'spot.reserveNote': 'Eidgenössisches Schutzgebiet: auf den Wegen bleiben und Abstand halten; im Winter können Wildruhezonen gelten.',
-  'spot.lift': 'Bergbahn {first}–{last}',
   'spot.darkness': 'Nachthimmel Bortle {b} (geschätzt aus umliegenden Orten)',
 
   // Map

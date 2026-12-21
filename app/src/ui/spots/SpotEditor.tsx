@@ -8,7 +8,7 @@ import type { Genre, LightWindow, Spot } from '../../engine/types';
 import { GENRES, LIGHT_WINDOWS } from '../../engine/types';
 import { t, useLanguage } from '../../i18n';
 import { Choice, Field, Notice, PageHead, showToast } from '../components';
-import { fmtTime, genreName, spotName, spotNote, windowName } from '../format';
+import { genreName, spotName, spotNote, windowName } from '../format';
 import { formatCoordinates, parseCoordinatesOrLink, swisstopoUrl } from '../geo';
 import { GenreIcon } from '../icons';
 import { MiniIcon, WINDOW_ICON } from '../miniIcons';
@@ -16,6 +16,7 @@ import { goBack, navigate } from '../router';
 import { SpotPicture } from '../scene/SpotPicture';
 import { typicalScene } from '../scene/scene';
 import { LandmarkSection } from './LandmarkSection';
+import { LiftTimes } from './LiftTimes';
 import { SightingsLine } from './SightingsLine';
 import { SpotShots } from './SpotShots';
 
@@ -122,11 +123,6 @@ export function SpotEditor({ id }: { id: string }) {
               <MiniIcon name="walk" size={18} /> {t('common.minutes', { n: spot.walkMinutes })}
             </span>
           )}
-          {spot.lift && (
-            <span className="chip" title={t('spot.lift', { first: fmtTime(spot.lift.first), last: fmtTime(spot.lift.last) })}>
-              <MiniIcon name="lift" size={18} /> {fmtTime(spot.lift.first)}–{fmtTime(spot.lift.last)}
-            </span>
-          )}
           {spot.bortle && (
             <span className="chip" title={t('spot.darkness', { b: spot.bortle })}>
               <MiniIcon name="night" size={18} /> Bortle {spot.bortle}
@@ -136,6 +132,7 @@ export function SpotEditor({ id }: { id: string }) {
         </div>
         {actions}
         {spotNote(spot) && <Notice>{spotNote(spot)}</Notice>}
+        <LiftTimes spot={spot} />
         <SightingsLine spot={spot} />
       <SpotShots spot={spot} onChange={setSpot} />
         <LandmarkSection spot={spot} onChange={setSpot} />

@@ -209,6 +209,7 @@ export const en = {
   's.leaveHome': 'Leave',
   's.leaveOvernight': 'Leave the overnight place',
   's.lift': 'Valley station · {ride} min ride, then {walk} min walk',
+  's.liftDown': 'Ride down · last one at {last}',
   's.parkingWalk': 'Parking · {walk} min walk',
   's.atSpot': 'At the spot, set up',
   's.event.sunrise': 'Sunrise',
@@ -435,6 +436,15 @@ export const en = {
   'sources.photos': 'Photo counts and sights',
   'sources.sightings': 'Wildlife sightings',
 
+  // Cable-car times
+  'lift.title': 'Cable car',
+  'lift.live': 'from the timetable',
+  'lift.stored': 'saved times – timetable not reachable',
+  'lift.day': 'first up {first} · last down {last} · {ride} min',
+  'lift.lastUp': 'last up {time}',
+  'lift.closed': 'does not run',
+  'lift.unknown': 'times not known',
+
   // Milky Way
   'mw.title': 'Milky Way',
   'mw.up': 'Galactic core above 5° from {from} to {to}, highest {alt}° at {at} ({deg}°, {dir}).',
@@ -616,7 +626,6 @@ export const en = {
   'spot.minFocal': 'needs {eq} mm',
   'spot.discoverNote': '{kind} from open data – check access, parking and the walking time.',
   'spot.reserveNote': 'Federal reserve: stay on the paths and keep your distance; winter rest zones may apply.',
-  'spot.lift': 'cable car {first}–{last}',
   'spot.darkness': 'night sky Bortle {b} (estimated from nearby towns)',
 
   // Map

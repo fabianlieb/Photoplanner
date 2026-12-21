@@ -1,8 +1,9 @@
 // Timing of a shoot: when to be at the spot, when to leave, when back home.
 
+import { liftOn } from './lift';
 import { THRESHOLDS } from './thresholds';
 import { keyEvent } from './windows';
-import type { DayKey, DayWindows, Genre, LightWindow, Minutes, Profile, ScheduleItem, Spot, TimeWindow } from './types';
+import type { DayKey, DayWindows, Genre, IsoDate, LightWindow, Minutes, Profile, ScheduleItem, Spot, TimeWindow } from './types';
 import { formatTime } from './util';
 
 export interface ShootTiming {
@@ -38,9 +39,9 @@ export function onSpotWindow(dw: DayWindows, window: LightWindow, genre: Genre):
   }
 }
 
-/** Minutes from the parking to the spot (walk + lift ride). */
-export function approachMinutes(spot: Spot): number {
-  return spot.walkMinutes + (spot.lift?.rideMinutes ?? 0);
+/** Minutes from the parking to the spot (walk + lift ride) on a date. */
+export function approachMinutes(spot: Spot, date: IsoDate): number {
+  return spot.walkMinutes + (spot.lift ? (liftOn(spot.lift, date) ?? spot.lift).rideMinutes : 0);
 }
 
 export function planTiming(
@@ -55,21 +56,22 @@ export function planTiming(
   const t = THRESHOLDS.time;
   let onSpot = onSpotWindow(dw, window, genre);
   const setup = window === 'day' ? 0 : t.setupMinutes;
+  const lift = spot.lift && liftOn(spot.lift, dw.date);
+  if (spot.lift && !lift) return 'liftClosed';
+  const approach = approachMinutes(spot, dw.date);
   // Day window: flexible – start once the first cable car is up instead of dropping the spot.
-  if (window === 'day' && spot.lift && onSpot.start - approachMinutes(spot) < spot.lift.first) {
-    const start = spot.lift.first + approachMinutes(spot);
+  if (window === 'day' && lift && onSpot.start - approach < lift.first) {
+    const start = lift.first + approach;
     const end = Math.min(dw.windows.day.end, start + t.dayShootMinutes);
     if (end - start >= 60) onSpot = { start, end };
   }
-  const parkingArrive = onSpot.start - setup - approachMinutes(spot);
+  const parkingArrive = onSpot.start - setup - approach;
   const departure = parkingArrive - travelMinutes - t.bufferMinutes;
-  const parkingBack = onSpot.end + approachMinutes(spot);
-  if (spot.lift) {
-    const date = dw.date;
-    if (spot.lift.knownUntil && date > spot.lift.knownUntil) return 'liftClosed';
-    if (spot.lift.closed?.some((c) => date >= c.from && date <= c.to)) return 'liftClosed';
-    if (parkingArrive < spot.lift.first) return 'liftClosed';
-    if (onSpot.end + spot.walkMinutes > spot.lift.last) return 'liftClosed';
+  const parkingBack = onSpot.end + approach;
+  if (lift) {
+    if (parkingArrive < lift.first) return 'liftClosed';
+    if (lift.lastUp !== undefined && parkingArrive > lift.lastUp) return 'liftClosed';
+    if (onSpot.end + spot.walkMinutes > lift.last) return 'liftClosed';
   }
   if (departure < profile.earliestStart) return 'tooEarly';
   return { onSpot, departure, parkingArrive, parkingBack, returnHome: parkingBack + returnTravelMinutes };
@@ -87,8 +89,9 @@ export function scheduleItems(
   const items: ScheduleItem[] = [
     { time: timing.departure, kind: 'leave', text: { key: opts.from === 'home' ? 's.leaveHome' : 's.leaveOvernight' }, ...d },
   ];
-  if (spot.lift) {
-    items.push({ time: timing.parkingArrive, kind: 'lift', text: { key: 's.lift', params: { ride: spot.lift.rideMinutes, walk: spot.walkMinutes } }, ...d });
+  const lift = spot.lift && liftOn(spot.lift, dw.date);
+  if (lift) {
+    items.push({ time: timing.parkingArrive, kind: 'lift', text: { key: 's.lift', params: { ride: lift.rideMinutes, walk: spot.walkMinutes } }, ...d });
   } else if (spot.walkMinutes > 0) {
     items.push({ time: timing.parkingArrive, kind: 'parking', text: { key: 's.parkingWalk', params: { walk: spot.walkMinutes } }, ...d });
   }
@@ -98,6 +101,8 @@ export function scheduleItems(
     items.push({ time: ev.time, kind: 'event', text: { key: `s.event.${ev.kind}` }, ...d });
   }
   items.push({ time: timing.onSpot.end, kind: 'end', text: { key: 's.done' }, ...d });
+  // The one time that must not be missed.
+  if (lift) items.push({ time: timing.onSpot.end + spot.walkMinutes, kind: 'lift', text: { key: 's.liftDown', params: { last: formatTime(lift.last) } }, ...d });
   if (opts.to === 'home') items.push({ time: timing.returnHome, kind: 'home', text: { key: 's.home' }, ...d });
   else items.push({ time: timing.parkingBack, kind: 'overnight', text: { key: 's.overnight' }, ...d });
   return items.sort((a, b) => a.time - b.time);

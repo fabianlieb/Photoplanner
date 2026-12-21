@@ -156,16 +156,32 @@ export interface GenreAtSpot {
   minFocalEq?: number;
 }
 
-/** Cable car or railway to the spot. */
+/** Rides of one day, minutes since midnight. */
+export interface LiftDay {
+  first: Minutes;
+  /** Last ride up; undefined if not known. */
+  lastUp?: Minutes;
+  /** Last ride down. */
+  last: Minutes;
+  rideMinutes: number;
+}
+
+/** Cable car or railway to the spot. `first`, `last`, `closed` and `knownUntil` are the fallback without live times. */
 export interface Lift {
   /** First ride up, last ride down (minutes since midnight). */
   first: Minutes;
+  /** Last ride up, if known. */
+  lastUp?: Minutes;
   last: Minutes;
   rideMinutes: number;
   /** Not running in these periods (revision, closed season), inclusive. */
   closed?: { from: IsoDate; to: IsoDate }[];
   /** Timetable only known until this date; later the spot is not suggested (fail closed). */
   knownUntil?: IsoDate;
+  /** Station numbers in the Swiss timetable: with them the times are read live (src/data/lifts.ts). */
+  stations?: { valley: string; top: string };
+  /** Live times per date (attached by the planner, not stored). null: no rides that day. */
+  times?: Record<IsoDate, LiftDay | null>;
 }
 
 /** Things a spot is known for; text keys `highlight.<key>`. */

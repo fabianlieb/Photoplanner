@@ -84,6 +84,10 @@ Bodies have sensor, megapixels, mount or a fixed lens (Canon APS-C with its 1.6 
 - picks the **kit** for each shoot (which body and lenses, tripod, ND filter at water, headlamp for walks in the dark, microspikes in winter) and lists what stays home,
 - computes **starting settings**, e.g. the longest sharp star exposure with the NPF rule: t = (35 × N + 30 × pixel pitch µm) / focal length.
 
+### Cable-car times (`src/data/lifts.ts`, `src/engine/lift.ts`)
+
+First ride up, last ride up and last ride down are read live from the Swiss timetable (transport.opendata.ch) for the days being planned, for the evening check and for the spot page, and cached for two days (12 hours for the check and for days without rides). Only two public station numbers and the date are sent. A day without rides means «not running»; a date the service does not know yet, or no connection, falls back to an older answer or to the stored winter times (known until 17.03.2027). Ways round by bus are not counted: on the Rigi the timetable offers a «last» ride at 20:00 that goes down to Vitznau on the other side; the last direct train to Arth-Goldau leaves at 17:48. The shoot plan shows the last ride down in its schedule.
+
 ### Spots to discover and night-sky darkness
 
 A curated set from open data, built by `node scripts/build-discover.mjs` into `public/catalog/discover.json`: grey pins with the genre symbol on the map (layer switch top right) and a list under Spots → Discover new (all four genres). Tap one and «Add as my spot».
@@ -124,7 +128,7 @@ A curated set from open data, built by `node scripts/build-discover.mjs` into `p
 
 ### Spots
 
-99 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres and all regions (landscape 66, street 32, astro 18, wildlife 16 – a spot can have several): fog-sea viewpoints, lakes and gorges, dark passes open in winter, bird reserves and ibex ridges with season and minimum focal length, old towns and lake fronts. Batch 2 (December 2026) was checked against swisstopo (name search and height); batch 3 adds eight cable-car spots (Gornergrat, Bachalpsee, Pilatus, Weissenstein, Männlichen, Fronalpstock, Moléson, Ebenalp) with first and last rides from the official timetable (transport.opendata.ch), which reaches 17.03.2027; after that they are not suggested until the times are updated. Rigi, Niederhorn and Hoher Kasten now use timetable times too. `src/data/seed.test.ts` guards the list (unique ids, inside Switzerland, parking near the spot, valley below the summit, dark sky for astro). **Coordinates are approximate – check before going.** Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
+99 spots in the start list ([`src/data/seed.ts`](src/data/seed.ts)) cover all four genres and all regions (landscape 66, street 32, astro 18, wildlife 16 – a spot can have several): fog-sea viewpoints, lakes and gorges, dark passes open in winter, bird reserves and ibex ridges with season and minimum focal length, old towns and lake fronts. Batch 2 (December 2026) was checked against swisstopo (name search and height); batch 3 adds eight cable-car spots (Gornergrat, Bachalpsee, Pilatus, Weissenstein, Männlichen, Fronalpstock, Moléson, Ebenalp) with their station numbers in the Swiss timetable. `src/data/seed.test.ts` guards the list (unique ids, inside Switzerland, parking near the spot, valley below the summit, dark sky for astro). **Coordinates are approximate – check before going.** Own spots: paste coordinates, a Google Maps or a swisstopo link under *Spots*; the star puts a spot on the watchlist.
 
 ---
 
@@ -175,4 +179,4 @@ app/
 - **Travel times:** real times from OSRM (car, × 1.1 + 10 min for traffic and parking) and the Swiss timetable (transport.opendata.ch: walk to the stop, fastest Saturday connection, walk on); cached on the device, estimate from the air distance when offline. Only the start point rounded to ~1 km is sent.
 - **Scores** are calibrated on past weather ([CALIBRATION.md](CALIBRATION.md)); refine with real weekend feedback. The fog top, rainbow and alignment bonuses are not calibrated yet.
 - **Spots to discover:** photos are counted only for the 400 most promising of the 1,070 OSM viewpoints (Wikimedia Commons allows about one request every few seconds); the cache in `scripts/data` lets later runs count more.
-- **Cable-car times** come from the published timetable, which reaches 17.03.2027; after that the cable-car spots are not suggested until the times are read again. The Säntis cable car is not in the public timetable.
+- **Cable-car times:** the Säntis cable car is not in the public timetable. Closures at short notice (storm, avalanche danger) are not in it either – look at the operator's page before you leave.
